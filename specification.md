@@ -1,4 +1,4 @@
-# Brau-App: Features und Architektur
+# Brau-App: Anforderungen
 
 Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 
@@ -286,173 +286,17 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 ---
 
-# Tech-Stack und Architektur
+# Betrieb und Updates
 
-## Rahmen
-
-- Einzelnutzer, kein Login
-- Schnelle Eingabe am Brautag
-- Online, kein Offline
-- Betrieb lokal entwickeln, produktiv in einem **Proxmox-LXC**
-- Kein Docker erforderlich
-
-## Stack
-
-- **App:** Next.js (App Router) + TypeScript
-  - UI und API in einer Codebasis
-  - Server Actions für Formulare
-  - Standalone-Build als normales Node-Projekt
-- **UI:** Tailwind + shadcn/ui
-  - touch-tauglich
-  - große Targets
-  - schnelle Formulare
-- **Daten:** SQLite + Drizzle ORM
-  - eine Datei im LXC
-  - kein zusätzlicher Datenbankdienst
-- **Runtime:** Node 22, Next standalone
-- **Betrieb:** systemd-Unit `brau-app.service`
-
-Bewusst nicht:
-
-- Auth
-- Postgres
-- Redis
-- Docker
-- Kubernetes
-- PWA-Offline
-
----
-
-# Betriebsmodell
-
-```mermaid
-flowchart LR
-  subgraph dev [Lokal]
-    NextDev[Next.js Dev]
-    SqliteDev[data/app.db]
-    NextDev --> SqliteDev
-  end
-
-  subgraph proxmox [Proxmox]
-    Proxy[ReverseProxy]
-    Lxc[LXC]
-    App[systemd brau-app]
-    Data["/var/lib/brau-app"]
-    Proxy --> Lxc
-    Lxc --> App
-    App --> Data
-  end
-```
-
-- LXC: unprivileged, Debian 12/13 oder Ubuntu LTS
-- Node 22 per NodeSource oder nvm
-- App unter `/opt/brau-app`
-- systemd startet den Next-Standalone-Server
-- App lauscht auf `127.0.0.1:3000` oder der LXC-IP:3000
-- Bestehender Reverse-Proxy terminiert HTTPS und leitet zur App weiter
-- Persistenz:
-  - `/var/lib/brau-app/app.db`
-- `DATABASE_URL=file:/var/lib/brau-app/app.db`
-- `TZ=Europe/Berlin`
-- Deploy per `scp`/`rsync` und `systemctl restart brau-app`
-- Kein Dockerfile als Betriebsgrundlage
-- Firewall: Nur der Reverse-Proxy benötigt Zugriff auf den App-Port
-
----
-
-# Fachliches Datenmodell (MVP)
-
-Die zentrale fachliche Einheit ist **Sud**.
-
-Es gibt keine separate Recipe-/Rezept-Entität.
-
-```mermaid
-erDiagram
-  HopVariety ||--o{ BrewHop : used
-  MaltVariety ||--o{ BrewMalt : used
-  YeastStrain ||--o{ Brew : used
-  Brew ||--|{ BrewMalt : schuettung
-  Brew ||--o{ BrewHop : gaben
-  Brew ||--o{ MashStep : rasten
-  Brew ||--o{ GravityReading : messungen
-```
-
-## Stammdaten
-
-### HopVariety
-
-- Name
-- Standard-Alphasäure
-
-### MaltVariety
-
-- Name
-- optional EBC
-
-### YeastStrain
-
-- Name
-- optional Typ
-
-## Brew / Sud
-
-Ein Sud enthält:
-
-### Allgemeine Daten
-
-- Name/Bezeichnung
-- Brautag
-- Abfüllmenge
-- tatsächlich abgefüllte Menge
-- Status
-- Notizen
-
-### Braudaten
-
-- Schüttung
-- Hopfengaben
-- Hefe
-- Wassermengen
-- Maischerasten
-
-### Messwerte
-
-- °P vor dem Kochen
-- optisch bestimmter °P-Wert vor dem Kochen
-- Volumen vor dem Kochen
-- °P nach dem Kochen
-- optisch bestimmter °P-Wert nach dem Kochen
-- Volumen nach dem Kochen
-- °P nach der Gärung
-- optisch bestimmter °P-Wert nach der Gärung
-- Volumen nach der Gärung
-
-Alle Daten eines Suds beschreiben den tatsächlich gebrauten Sud. Es gibt innerhalb des Suds keine getrennten Plan- und Ist-Datensätze.
-
-Beim Kopieren eines Suds wird ein neuer, unabhängiger Sud erzeugt. Die vorhandenen Werte werden als Ausgangswerte übernommen und können anschließend vollständig verändert werden.
-
----
-
-# App-Struktur
-
-- `src/app/`
-  - Sude
-  - Stammdaten
-  - Brautag
-  - Archiv
-- `src/app/api/` oder Server Actions
-  - Mutationen
-  - kein separates Backend
-- `src/domain/`
-  - Typen
-  - Mapping und spätere Berechnungen
-- `src/db/`
-  - Drizzle-Schema
-  - Migrationen
-- `deploy/`
-  - `brau-app.service`
-  - Beispiel-Env
-  - `deploy.sh`
+- Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 12/13) auf Proxmox.
+- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören.
+- Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
+  - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
+  - Ein `install.sh` richtet die App auf der VM ein und ist bei jedem Release als Asset angehängt.
+  - Ein `update.sh` spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
+  - Ein systemd-Timer auf der VM sucht regelmäßig nach neuen Releases und installiert sie automatisch (`auto`) oder meldet sie nur (`notify`).
+  - Die App zeigt den Update-Status an und bietet „Jetzt aktualisieren“. Die App selbst greift dabei nicht auf Docker oder die VM zu.
+- Die Daten liegen außerhalb des Containers auf der VM und überstehen Updates.
 
 ---
 
