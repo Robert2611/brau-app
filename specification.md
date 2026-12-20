@@ -10,6 +10,7 @@ Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 
 - Einzelnutzer, keine Benutzerverwaltung
 - Zugang mit Benutzername und Passwort (HTTP Basic Auth), wie bei der Finanzprognose
+- **Sprache:** Code, Kommentare, Datei-, Feld- und Befehlsnamen sind englisch. Nur die Oberfläche (Texte, die der Nutzer sieht) ist deutsch.
 - Fokus: möglichst schnelle Dateneingabe am Brautag
 - Online-Betrieb vorausgesetzt, keine Offline-Funktion nötig
 - Die zentrale fachliche Einheit ist ein **Sud**
@@ -302,7 +303,7 @@ Installation, Updates und Sicherung übernimmt **`app-host`**, ein eigenes Verwa
 
 Die Brau-App liefert dafür:
 
-- eine **Beschreibungsdatei** im Image mit ihren eigenen Angaben, z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check und optional einen Export-Befehl
+- eine **Beschreibungsdatei** im Image mit ihren eigenen Angaben, z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check, optional einen Export-Befehl und die Regel für die Sicherung
 - ihre Compose-Datei
 - die Version als Label im Image
 - einen Health-Check, an dem `app-host` erkennt, ob die App nach dem Start läuft
@@ -326,7 +327,7 @@ Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App
 
 - **Updates werden gezogen:** `app-host` holt neue Releases selbst von ghcr.io. Pro App einstellbar: automatisch einspielen oder nur anzeigen und per Klick einspielen.
 - **Vor jedem Update wird die Datenbank gesichert.** Ein automatisches Zurückrollen gibt es nicht; klappt ein Release nicht, kommt ein neues Release mit einer Korrektur.
-- **Sicherung aufs NAS, sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens 4 Stunden nach der ersten ungesicherten Änderung. Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
+- **Sicherung aufs NAS nach der Regel `on_change` mit den Standardwerten, also sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens 4 Stunden nach der ersten ungesicherten Änderung. Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
 - Alle Apps sichern in **dieselbe NAS-Freigabe, jede in einen eigenen Ordner**.
 - Wie bei der Finanzprognose: alte Stände werden nie gelöscht, eine Marker-Datei schützt vor Sicherungen bei nicht eingebundenem NAS, nach Fehlern wird erneut versucht.
 - Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen. Das Wichtigste davon zeigt auch die Brau-App selbst an (siehe Statusanzeige).
