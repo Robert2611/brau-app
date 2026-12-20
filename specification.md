@@ -292,36 +292,40 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 ## Umgebung
 
 - Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 12/13) auf Proxmox.
-- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören (eigener Container, eigenes Installationsverzeichnis, eigene Daten, eigene systemd-Units).
+- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören (eigener Container, eigenes Installationsverzeichnis, eigene Daten, eigene NAS-Freigabe).
 - Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Sie bekommt einen eigenen Port; Standard ist **8081** (die Finanzprognose belegt 8080). Der Port ist bei der Installation einstellbar.
 - Die Daten liegen außerhalb des Containers auf der VM und überstehen Updates.
 
-## Installation und Updates
-
-Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
+## Updates
 
 - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
-- Die App wird auf der VM mit `app-host` installiert (siehe unten). Was schon eingerichtet ist (Docker, Login bei ghcr.io), wird wiederverwendet.
-- Ein Update spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
-- Ein systemd-Timer auf der VM sucht regelmäßig nach neuen Releases und installiert sie automatisch (`auto`) oder meldet sie nur (`notify`).
-- Die App zeigt den Update-Status an und bietet „Jetzt aktualisieren“. Die App selbst greift dabei nicht auf Docker oder die VM zu.
-
-## Gemeinsamer Update-Mechanismus
-
-- Der Installations- und Update-Mechanismus wird **nicht in die Brau-App kopiert**, sondern in ein **eigenes Repository** ausgelagert (Arbeitsname `app-host`), das mehrere Apps nutzen. Es kommen voraussichtlich weitere Apps dazu, die genauso betrieben werden.
-- `app-host` wird **einmal pro VM** installiert. Es bringt Installation, Update (mit Datenbank-Kopie und Rollback), automatisches Update (`auto`/`notify`) und die Anbindung an „Jetzt aktualisieren“ für alle Apps mit; der Ablauf ist für alle Apps gleich.
-- Jede App liefert in ihrem Image nur eine **Beschreibungsdatei** mit ihren eigenen Angaben (z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check, Sicherungsziel) und ihre Compose-Datei. App-spezifischer Code für Installation oder Update gehört nicht in die App.
-- `app-host` hat eigene Releases und Tests. Eine Korrektur am Mechanismus wird dort einmal gemacht und gilt für alle Apps, ohne dass die Apps neu gebaut werden müssen.
-- Die Finanzprognose soll später auf `app-host` umgestellt werden.
+- Updates werden **gezogen, nicht geschoben**: Die VM holt neue Releases selbst ab, niemand greift von außen auf sie zu.
+- Verwaltet werden die Updates mit **What's Up Docker (WUD)**, das als eigener Container auf der VM läuft. WUD ist die gemeinsame Oberfläche für alle Apps auf der VM (Brau-App, später auch weitere): Es zeigt neue Versionen an und spielt sie ein. Die Brau-App bringt dafür keinen eigenen Update-Code mit.
+- Pro App ist einstellbar, ob neue Releases automatisch eingespielt oder nur angezeigt werden.
+- **Kein automatisches Zurückrollen.** Klappt ein Release nicht, wird ein neues Release mit einer Korrektur veröffentlicht.
+- Startet die App zum ersten Mal mit einer neuen Version, kopiert sie ihre Datenbank, **bevor** sie die Datenbank an die neue Version anpasst. So gehen bei einem fehlerhaften Release keine Einträge seit der letzten Sicherung verloren. Diese Kopien werden nie gelöscht.
 
 ## Sicherung
 
-- Die Daten werden täglich aufs NAS gesichert, **wie bei der Finanzprognose**:
-  - nur, wenn sich seit der letzten Sicherung etwas geändert hat
+- Die Daten werden aufs NAS gesichert, **sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt. Ein Brautag ist damit etwa eine Stunde nach der letzten Eingabe gesichert und nicht erst in der Nacht.
+- Kommen ununterbrochen Änderungen, wird trotzdem spätestens einige Stunden nach der ersten ungesicherten Änderung gesichert (Vorschlag: 4 Stunden).
+- Startet die App neu (z. B. nach einem Update) und gibt es ungesicherte Änderungen, gilt dieselbe Regel ab der letzten Änderung weiter.
+- Wie bei der Finanzprognose:
   - alte Stände werden nie gelöscht
-  - eine Marker-Datei im Zielordner verhindert, dass Sicherungen bei nicht eingebundenem NAS unbemerkt auf der lokalen Platte landen; ein Fehler wird in der App deutlich angezeigt
-  - Sicherung auch per Knopf in der App auslösbar
+  - eine Marker-Datei im Zielordner verhindert, dass Sicherungen bei nicht eingebundenem NAS unbemerkt auf der lokalen Platte landen
+  - nach einem Fehler wird es regelmäßig erneut versucht; ein Fehler wird in der App deutlich angezeigt
+  - die App zeigt, wann zuletzt gesichert wurde, und die Sicherung ist auch per Knopf auslösbar
 - Die Brau-App nutzt eine **eigene NAS-Freigabe**, nicht die der Finanzprognose. Sie wird bei der Installation eingerichtet.
+
+## Installation
+
+- Die Einrichtung auf der VM soll so einfach sein wie bei der Finanzprognose: ein Skript, das die App einrichtet, die NAS-Freigabe einbindet und die Einstellungen (Port, Passwort, Freigabe) abfragt. Was schon eingerichtet ist (Docker, Login bei ghcr.io, WUD), wird wiederverwendet.
+
+## Offene Punkte
+
+- Lassen sich Updates in WUD per Klick starten, oder nur automatisch? Vor der Festlegung in der WUD-Dokumentation prüfen.
+- Wo liegen die Teile, die für alle Apps gleich sind (Installationsskript, NAS-Einbindung, Sicherungslogik)? Gemeinsames Repository oder je App?
+- Wird die Finanzprognose ebenfalls auf WUD umgestellt?
 
 ---
 
