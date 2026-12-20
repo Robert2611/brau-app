@@ -307,6 +307,18 @@ Die Brau-App liefert dafür:
 - die Version als Label im Image
 - einen Health-Check, an dem `app-host` erkennt, ob die App nach dem Start läuft
 - optional einen Befehl, der die Daten als lesbare JSON-Datei ausgibt und den `app-host` bei jeder Sicherung aufruft
+- eine **Statusanzeige** (siehe unten)
+
+## Statusanzeige von `app-host` in der App
+
+- Die Brau-App liest die Statusdatei, die `app-host` regelmäßig in einen eingebundenen Ordner schreibt (Format: Spezifikation von `app-host`). Sie schreibt selbst nichts dorthin.
+- Sie zeigt:
+  - eine deutliche Warnung, wenn `app-host` nicht erreichbar ist (Statusdatei fehlt oder ist zu alt)
+  - eine deutliche Warnung, wenn die letzte Sicherung fehlgeschlagen ist oder das NAS nicht eingebunden ist
+  - wann zuletzt gesichert wurde
+  - ob eine neuere Version verfügbar ist
+  - einen Link zur Oberfläche von `app-host`
+- Updates und Sicherungen werden nicht in der Brau-App ausgelöst, sondern in der Oberfläche von `app-host`.
 
 ## Was die Brau-App von `app-host` erwartet
 
@@ -317,7 +329,7 @@ Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App
 - **Sicherung aufs NAS, sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens einige Stunden nach der ersten ungesicherten Änderung (Vorschlag: 4 Stunden). Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
 - Alle Apps sichern in **dieselbe NAS-Freigabe, jede in einen eigenen Ordner**.
 - Wie bei der Finanzprognose: alte Stände werden nie gelöscht, eine Marker-Datei schützt vor Sicherungen bei nicht eingebundenem NAS, nach Fehlern wird erneut versucht.
-- Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen.
+- Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen. Das Wichtigste davon zeigt auch die Brau-App selbst an (siehe Statusanzeige).
 
 ---
 
