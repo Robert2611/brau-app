@@ -287,45 +287,37 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 ---
 
-# Betrieb und Updates
+# Betrieb
 
 ## Umgebung
 
-- Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 12/13) auf Proxmox.
-- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören (eigener Container, eigenes Installationsverzeichnis, eigene Daten, eigene NAS-Freigabe).
-- Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Sie bekommt einen eigenen Port; Standard ist **8081** (die Finanzprognose belegt 8080). Der Port ist bei der Installation einstellbar.
-- Die Daten liegen außerhalb des Containers auf der VM und überstehen Updates.
+- Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 12/13) auf Proxmox, parallel zu anderen Apps (z. B. der Finanzprognose). Die Apps dürfen sich nicht gegenseitig stören (eigener Container, eigene Daten, eigener Port).
+- Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Standard-Port ist **8081** (die Finanzprognose belegt 8080); bei der Installation einstellbar.
+- Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io. Auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
+- Die Daten liegen außerhalb des Containers in einem Ordner auf der VM und überstehen Updates.
 
-## Updates
+## Verwaltung durch `app-host`
 
-- Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
-- Updates werden **gezogen, nicht geschoben**: Die VM holt neue Releases selbst ab, niemand greift von außen auf sie zu.
-- Verwaltet werden die Updates mit **What's Up Docker (WUD)**, das als eigener Container auf der VM läuft. WUD ist die gemeinsame Oberfläche für alle Apps auf der VM (Brau-App, später auch weitere): Es zeigt neue Versionen an und spielt sie ein. Die Brau-App bringt dafür keinen eigenen Update-Code mit.
-- Pro App ist einstellbar, ob neue Releases automatisch eingespielt oder nur angezeigt werden.
-- **Kein automatisches Zurückrollen.** Klappt ein Release nicht, wird ein neues Release mit einer Korrektur veröffentlicht.
-- Startet die App zum ersten Mal mit einer neuen Version, kopiert sie ihre Datenbank, **bevor** sie die Datenbank an die neue Version anpasst. So gehen bei einem fehlerhaften Release keine Einträge seit der letzten Sicherung verloren. Diese Kopien werden nie gelöscht.
+Installation, Updates und Sicherung übernimmt **`app-host`**, ein eigenes Verwaltungstool mit eigenem Repository. Es läuft als systemd-Dienst direkt auf der VM (kein Container), betreut alle Apps der VM gemeinsam und hat eine eigene Weboberfläche. Die Brau-App bringt **keinen eigenen Code für Installation, Updates oder Sicherung** mit.
 
-## Sicherung
+Die Brau-App liefert dafür:
 
-- Die Daten werden aufs NAS gesichert, **sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt. Ein Brautag ist damit etwa eine Stunde nach der letzten Eingabe gesichert und nicht erst in der Nacht.
-- Kommen ununterbrochen Änderungen, wird trotzdem spätestens einige Stunden nach der ersten ungesicherten Änderung gesichert (Vorschlag: 4 Stunden).
-- Startet die App neu (z. B. nach einem Update) und gibt es ungesicherte Änderungen, gilt dieselbe Regel ab der letzten Änderung weiter.
-- Wie bei der Finanzprognose:
-  - alte Stände werden nie gelöscht
-  - eine Marker-Datei im Zielordner verhindert, dass Sicherungen bei nicht eingebundenem NAS unbemerkt auf der lokalen Platte landen
-  - nach einem Fehler wird es regelmäßig erneut versucht; ein Fehler wird in der App deutlich angezeigt
-  - die App zeigt, wann zuletzt gesichert wurde, und die Sicherung ist auch per Knopf auslösbar
-- Die Brau-App nutzt eine **eigene NAS-Freigabe**, nicht die der Finanzprognose. Sie wird bei der Installation eingerichtet.
+- eine **Beschreibungsdatei** im Image mit ihren eigenen Angaben, z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check und optional einen Export-Befehl
+- ihre Compose-Datei
+- die Version als Label im Image
+- einen Health-Check, an dem `app-host` erkennt, ob die App nach dem Start läuft
+- optional einen Befehl, der die Daten als lesbare JSON-Datei ausgibt und den `app-host` bei jeder Sicherung aufruft
 
-## Installation
+## Was die Brau-App von `app-host` erwartet
 
-- Die Einrichtung auf der VM soll so einfach sein wie bei der Finanzprognose: ein Skript, das die App einrichtet, die NAS-Freigabe einbindet und die Einstellungen (Port, Passwort, Freigabe) abfragt. Was schon eingerichtet ist (Docker, Login bei ghcr.io, WUD), wird wiederverwendet.
+Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App wichtig:
 
-## Offene Punkte
-
-- Lassen sich Updates in WUD per Klick starten, oder nur automatisch? Vor der Festlegung in der WUD-Dokumentation prüfen.
-- Wo liegen die Teile, die für alle Apps gleich sind (Installationsskript, NAS-Einbindung, Sicherungslogik)? Gemeinsames Repository oder je App?
-- Wird die Finanzprognose ebenfalls auf WUD umgestellt?
+- **Updates werden gezogen:** `app-host` holt neue Releases selbst von ghcr.io. Pro App einstellbar: automatisch einspielen oder nur anzeigen und per Klick einspielen.
+- **Vor jedem Update wird die Datenbank gesichert.** Ein automatisches Zurückrollen gibt es nicht; klappt ein Release nicht, kommt ein neues Release mit einer Korrektur.
+- **Sicherung aufs NAS, sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens einige Stunden nach der ersten ungesicherten Änderung (Vorschlag: 4 Stunden). Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
+- Alle Apps sichern in **dieselbe NAS-Freigabe, jede in einen eigenen Ordner**.
+- Wie bei der Finanzprognose: alte Stände werden nie gelöscht, eine Marker-Datei schützt vor Sicherungen bei nicht eingebundenem NAS, nach Fehlern wird erneut versucht.
+- Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen.
 
 ---
 
