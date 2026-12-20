@@ -311,7 +311,7 @@ Die Brau-App liefert dafür:
 
 ## Statusanzeige von `app-host` in der App
 
-- Die Brau-App liest die Statusdatei, die `app-host` regelmäßig in einen eingebundenen Ordner schreibt (Format: Spezifikation von `app-host`). Sie schreibt selbst nichts dorthin.
+- Die Brau-App liest die Statusdatei, die `app-host` regelmäßig in einen eingebundenen Ordner schreibt (Format: Spezifikation von `app-host`). Sie schreibt selbst nichts dorthin. Ist die Brau-App in Python geschrieben, nutzt sie dafür das gemeinsame Paket von `app-host`.
 - Sie zeigt:
   - eine deutliche Warnung, wenn `app-host` nicht erreichbar ist (Statusdatei fehlt oder ist zu alt)
   - eine deutliche Warnung, wenn die letzte Sicherung fehlgeschlagen ist oder das NAS nicht eingebunden ist
@@ -326,7 +326,7 @@ Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App
 
 - **Updates werden gezogen:** `app-host` holt neue Releases selbst von ghcr.io. Pro App einstellbar: automatisch einspielen oder nur anzeigen und per Klick einspielen.
 - **Vor jedem Update wird die Datenbank gesichert.** Ein automatisches Zurückrollen gibt es nicht; klappt ein Release nicht, kommt ein neues Release mit einer Korrektur.
-- **Sicherung aufs NAS, sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens einige Stunden nach der ersten ungesicherten Änderung (Vorschlag: 4 Stunden). Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
+- **Sicherung aufs NAS, sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens 4 Stunden nach der ersten ungesicherten Änderung. Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
 - Alle Apps sichern in **dieselbe NAS-Freigabe, jede in einen eigenen Ordner**.
 - Wie bei der Finanzprognose: alte Stände werden nie gelöscht, eine Marker-Datei schützt vor Sicherungen bei nicht eingebundenem NAS, nach Fehlern wird erneut versucht.
 - Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen. Das Wichtigste davon zeigt auch die Brau-App selbst an (siehe Statusanzeige).
