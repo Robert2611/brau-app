@@ -301,16 +301,18 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
 
 - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
-- Ein `install.sh` richtet die App auf der VM ein und ist bei jedem Release als Asset angehängt. Was die Finanzprognose schon eingerichtet hat (Docker, Login bei ghcr.io), wird wiederverwendet.
-- Ein `update.sh` spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
+- Die App wird auf der VM mit `app-host` installiert (siehe unten). Was schon eingerichtet ist (Docker, Login bei ghcr.io), wird wiederverwendet.
+- Ein Update spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
 - Ein systemd-Timer auf der VM sucht regelmäßig nach neuen Releases und installiert sie automatisch (`auto`) oder meldet sie nur (`notify`).
 - Die App zeigt den Update-Status an und bietet „Jetzt aktualisieren“. Die App selbst greift dabei nicht auf Docker oder die VM zu.
 
 ## Gemeinsamer Update-Mechanismus
 
-- Der Installations- und Update-Mechanismus wird **nicht in die Brau-App kopiert**, sondern als gemeinsamer Baustein ausgelagert, den mehrere Apps nutzen. Es kommen voraussichtlich weitere Apps dazu, die genauso betrieben werden.
-- Eine App liefert dafür nur ihre eigenen Angaben (Name, Image, Port, Datenbankdatei, Health-Check, Sicherungsziel usw.); der Ablauf von Installation, Update, Rollback und automatischem Update ist für alle Apps gleich.
-- Die Finanzprognose soll später auf denselben Baustein umgestellt werden.
+- Der Installations- und Update-Mechanismus wird **nicht in die Brau-App kopiert**, sondern in ein **eigenes Repository** ausgelagert (Arbeitsname `app-host`), das mehrere Apps nutzen. Es kommen voraussichtlich weitere Apps dazu, die genauso betrieben werden.
+- `app-host` wird **einmal pro VM** installiert. Es bringt Installation, Update (mit Datenbank-Kopie und Rollback), automatisches Update (`auto`/`notify`) und die Anbindung an „Jetzt aktualisieren“ für alle Apps mit; der Ablauf ist für alle Apps gleich.
+- Jede App liefert in ihrem Image nur eine **Beschreibungsdatei** mit ihren eigenen Angaben (z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check, Sicherungsziel) und ihre Compose-Datei. App-spezifischer Code für Installation oder Update gehört nicht in die App.
+- `app-host` hat eigene Releases und Tests. Eine Korrektur am Mechanismus wird dort einmal gemacht und gilt für alle Apps, ohne dass die Apps neu gebaut werden müssen.
+- Die Finanzprognose soll später auf `app-host` umgestellt werden.
 
 ## Sicherung
 
@@ -319,7 +321,7 @@ Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
   - alte Stände werden nie gelöscht
   - eine Marker-Datei im Zielordner verhindert, dass Sicherungen bei nicht eingebundenem NAS unbemerkt auf der lokalen Platte landen; ein Fehler wird in der App deutlich angezeigt
   - Sicherung auch per Knopf in der App auslösbar
-- Die Brau-App nutzt eine **eigene NAS-Freigabe**, nicht die der Finanzprognose. `install.sh` richtet sie ein.
+- Die Brau-App nutzt eine **eigene NAS-Freigabe**, nicht die der Finanzprognose. Sie wird bei der Installation eingerichtet.
 
 ---
 
