@@ -8,7 +8,8 @@ Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 
 ## Rahmenbedingungen
 
-- Einzelnutzer, kein Login/keine Benutzerverwaltung
+- Einzelnutzer, keine Benutzerverwaltung
+- Zugang mit Benutzername und Passwort (HTTP Basic Auth), wie bei der Finanzprognose
 - Fokus: möglichst schnelle Dateneingabe am Brautag
 - Online-Betrieb vorausgesetzt, keine Offline-Funktion nötig
 - Die zentrale fachliche Einheit ist ein **Sud**
@@ -288,15 +289,37 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 # Betrieb und Updates
 
+## Umgebung
+
 - Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 12/13) auf Proxmox.
-- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören.
-- Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
-  - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
-  - Ein `install.sh` richtet die App auf der VM ein und ist bei jedem Release als Asset angehängt.
-  - Ein `update.sh` spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
-  - Ein systemd-Timer auf der VM sucht regelmäßig nach neuen Releases und installiert sie automatisch (`auto`) oder meldet sie nur (`notify`).
-  - Die App zeigt den Update-Status an und bietet „Jetzt aktualisieren“. Die App selbst greift dabei nicht auf Docker oder die VM zu.
+- In derselben VM läuft bereits der Container der **Finanzprognose**. Beide Apps laufen parallel und dürfen sich nicht gegenseitig stören (eigener Container, eigenes Installationsverzeichnis, eigene Daten, eigene systemd-Units).
+- Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Sie bekommt einen eigenen Port; Standard ist **8081** (die Finanzprognose belegt 8080). Der Port ist bei der Installation einstellbar.
 - Die Daten liegen außerhalb des Containers auf der VM und überstehen Updates.
+
+## Installation und Updates
+
+Installation und Updates funktionieren **genauso wie bei der Finanzprognose**:
+
+- Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io; auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
+- Ein `install.sh` richtet die App auf der VM ein und ist bei jedem Release als Asset angehängt. Was die Finanzprognose schon eingerichtet hat (Docker, Login bei ghcr.io), wird wiederverwendet.
+- Ein `update.sh` spielt das neueste oder ein bestimmtes Release ein (auch zum Zurückgehen auf eine ältere Version). Vor dem Umschalten wird die Datenbank kopiert; wird die neue Version nicht gesund, geht es automatisch auf die vorherige Version und die Datenbank-Kopie zurück.
+- Ein systemd-Timer auf der VM sucht regelmäßig nach neuen Releases und installiert sie automatisch (`auto`) oder meldet sie nur (`notify`).
+- Die App zeigt den Update-Status an und bietet „Jetzt aktualisieren“. Die App selbst greift dabei nicht auf Docker oder die VM zu.
+
+## Gemeinsamer Update-Mechanismus
+
+- Der Installations- und Update-Mechanismus wird **nicht in die Brau-App kopiert**, sondern als gemeinsamer Baustein ausgelagert, den mehrere Apps nutzen. Es kommen voraussichtlich weitere Apps dazu, die genauso betrieben werden.
+- Eine App liefert dafür nur ihre eigenen Angaben (Name, Image, Port, Datenbankdatei, Health-Check, Sicherungsziel usw.); der Ablauf von Installation, Update, Rollback und automatischem Update ist für alle Apps gleich.
+- Die Finanzprognose soll später auf denselben Baustein umgestellt werden.
+
+## Sicherung
+
+- Die Daten werden täglich aufs NAS gesichert, **wie bei der Finanzprognose**:
+  - nur, wenn sich seit der letzten Sicherung etwas geändert hat
+  - alte Stände werden nie gelöscht
+  - eine Marker-Datei im Zielordner verhindert, dass Sicherungen bei nicht eingebundenem NAS unbemerkt auf der lokalen Platte landen; ein Fehler wird in der App deutlich angezeigt
+  - Sicherung auch per Knopf in der App auslösbar
+- Die Brau-App nutzt eine **eigene NAS-Freigabe**, nicht die der Finanzprognose. `install.sh` richtet sie ein.
 
 ---
 
