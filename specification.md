@@ -1,4 +1,4 @@
-# Brau-App: Features und Architektur
+# Brau-App: Anforderungen
 
 Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 
@@ -8,7 +8,9 @@ Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 
 ## Rahmenbedingungen
 
-- Einzelnutzer, kein Login/keine Benutzerverwaltung
+- Einzelnutzer, keine Benutzerverwaltung
+- Zugang mit Benutzername und Passwort (HTTP Basic Auth), wie bei der Finanzprognose
+- **Sprache:** Code, Kommentare, Datei-, Feld- und Befehlsnamen sind englisch. Nur die Oberfläche (Texte, die der Nutzer sieht) ist deutsch.
 - Fokus: möglichst schnelle Dateneingabe am Brautag
 - Online-Betrieb vorausgesetzt, keine Offline-Funktion nötig
 - Die zentrale fachliche Einheit ist ein **Sud**
@@ -286,173 +288,49 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 ---
 
-# Tech-Stack und Architektur
+# Betrieb
 
-## Rahmen
+## Umgebung
 
-- Einzelnutzer, kein Login
-- Schnelle Eingabe am Brautag
-- Online, kein Offline
-- Betrieb lokal entwickeln, produktiv in einem **Proxmox-LXC**
-- Kein Docker erforderlich
+- Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 13) auf Proxmox, parallel zu anderen Apps (z. B. der Finanzprognose). Die Apps dürfen sich nicht gegenseitig stören (eigener Container, eigene Daten, eigener Port).
+- Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Standard-Port ist **8081** (die Finanzprognose belegt 8080); bei der Installation einstellbar.
+- Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io. Auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
+- Die Daten liegen außerhalb des Containers in einem Ordner auf der VM und überstehen Updates.
 
-## Stack
+## Verwaltung durch `app-host`
 
-- **App:** Next.js (App Router) + TypeScript
-  - UI und API in einer Codebasis
-  - Server Actions für Formulare
-  - Standalone-Build als normales Node-Projekt
-- **UI:** Tailwind + shadcn/ui
-  - touch-tauglich
-  - große Targets
-  - schnelle Formulare
-- **Daten:** SQLite + Drizzle ORM
-  - eine Datei im LXC
-  - kein zusätzlicher Datenbankdienst
-- **Runtime:** Node 22, Next standalone
-- **Betrieb:** systemd-Unit `brau-app.service`
+Installation, Updates und Sicherung übernimmt **`app-host`**, ein eigenes Verwaltungstool mit eigenem Repository. Es läuft als systemd-Dienst direkt auf der VM (kein Container), betreut alle Apps der VM gemeinsam und hat eine eigene Weboberfläche. Die Brau-App bringt **keinen eigenen Code für Installation, Updates oder Sicherung** mit.
 
-Bewusst nicht:
+Die Brau-App liefert dafür:
 
-- Auth
-- Postgres
-- Redis
-- Docker
-- Kubernetes
-- PWA-Offline
+- eine **Beschreibungsdatei** im Image mit ihren eigenen Angaben, z. B. Name, Image, Standard-Port, Datenbankdatei, Health-Check, optional einen Export-Befehl und die Regel für die Sicherung
+- ihre Compose-Datei
+- die Version als Label im Image
+- einen Health-Check, an dem `app-host` erkennt, ob die App nach dem Start läuft
+- optional einen Befehl, der die Daten als lesbare JSON-Datei ausgibt und den `app-host` bei jeder Sicherung aufruft
+- eine **Statusanzeige** (siehe unten)
 
----
+## Statusanzeige von `app-host` in der App
 
-# Betriebsmodell
+- Die Brau-App liest die Statusdatei, die `app-host` regelmäßig in einen eingebundenen Ordner schreibt (Format: Spezifikation von `app-host`). Sie schreibt selbst nichts dorthin. Ist die Brau-App in Python geschrieben, nutzt sie dafür das gemeinsame Paket von `app-host`.
+- Sie zeigt:
+  - eine deutliche Warnung, wenn `app-host` nicht erreichbar ist (Statusdatei fehlt oder ist zu alt)
+  - eine deutliche Warnung, wenn die letzte Sicherung fehlgeschlagen ist oder das NAS nicht eingebunden ist
+  - wann zuletzt gesichert wurde
+  - ob eine neuere Version verfügbar ist
+  - einen Link zur Oberfläche von `app-host`
+- Updates und Sicherungen werden nicht in der Brau-App ausgelöst, sondern in der Oberfläche von `app-host`.
 
-```mermaid
-flowchart LR
-  subgraph dev [Lokal]
-    NextDev[Next.js Dev]
-    SqliteDev[data/app.db]
-    NextDev --> SqliteDev
-  end
+## Was die Brau-App von `app-host` erwartet
 
-  subgraph proxmox [Proxmox]
-    Proxy[ReverseProxy]
-    Lxc[LXC]
-    App[systemd brau-app]
-    Data["/var/lib/brau-app"]
-    Proxy --> Lxc
-    Lxc --> App
-    App --> Data
-  end
-```
+Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App wichtig:
 
-- LXC: unprivileged, Debian 12/13 oder Ubuntu LTS
-- Node 22 per NodeSource oder nvm
-- App unter `/opt/brau-app`
-- systemd startet den Next-Standalone-Server
-- App lauscht auf `127.0.0.1:3000` oder der LXC-IP:3000
-- Bestehender Reverse-Proxy terminiert HTTPS und leitet zur App weiter
-- Persistenz:
-  - `/var/lib/brau-app/app.db`
-- `DATABASE_URL=file:/var/lib/brau-app/app.db`
-- `TZ=Europe/Berlin`
-- Deploy per `scp`/`rsync` und `systemctl restart brau-app`
-- Kein Dockerfile als Betriebsgrundlage
-- Firewall: Nur der Reverse-Proxy benötigt Zugriff auf den App-Port
-
----
-
-# Fachliches Datenmodell (MVP)
-
-Die zentrale fachliche Einheit ist **Sud**.
-
-Es gibt keine separate Recipe-/Rezept-Entität.
-
-```mermaid
-erDiagram
-  HopVariety ||--o{ BrewHop : used
-  MaltVariety ||--o{ BrewMalt : used
-  YeastStrain ||--o{ Brew : used
-  Brew ||--|{ BrewMalt : schuettung
-  Brew ||--o{ BrewHop : gaben
-  Brew ||--o{ MashStep : rasten
-  Brew ||--o{ GravityReading : messungen
-```
-
-## Stammdaten
-
-### HopVariety
-
-- Name
-- Standard-Alphasäure
-
-### MaltVariety
-
-- Name
-- optional EBC
-
-### YeastStrain
-
-- Name
-- optional Typ
-
-## Brew / Sud
-
-Ein Sud enthält:
-
-### Allgemeine Daten
-
-- Name/Bezeichnung
-- Brautag
-- Abfüllmenge
-- tatsächlich abgefüllte Menge
-- Status
-- Notizen
-
-### Braudaten
-
-- Schüttung
-- Hopfengaben
-- Hefe
-- Wassermengen
-- Maischerasten
-
-### Messwerte
-
-- °P vor dem Kochen
-- optisch bestimmter °P-Wert vor dem Kochen
-- Volumen vor dem Kochen
-- °P nach dem Kochen
-- optisch bestimmter °P-Wert nach dem Kochen
-- Volumen nach dem Kochen
-- °P nach der Gärung
-- optisch bestimmter °P-Wert nach der Gärung
-- Volumen nach der Gärung
-
-Alle Daten eines Suds beschreiben den tatsächlich gebrauten Sud. Es gibt innerhalb des Suds keine getrennten Plan- und Ist-Datensätze.
-
-Beim Kopieren eines Suds wird ein neuer, unabhängiger Sud erzeugt. Die vorhandenen Werte werden als Ausgangswerte übernommen und können anschließend vollständig verändert werden.
-
----
-
-# App-Struktur
-
-- `src/app/`
-  - Sude
-  - Stammdaten
-  - Brautag
-  - Archiv
-- `src/app/api/` oder Server Actions
-  - Mutationen
-  - kein separates Backend
-- `src/domain/`
-  - Typen
-  - Mapping und spätere Berechnungen
-- `src/db/`
-  - Drizzle-Schema
-  - Migrationen
-- `deploy/`
-  - `brau-app.service`
-  - Beispiel-Env
-  - `deploy.sh`
+- **Updates werden gezogen:** `app-host` holt neue Releases selbst von ghcr.io. Pro App einstellbar: automatisch einspielen oder nur anzeigen und per Klick einspielen.
+- **Vor jedem Update wird die Datenbank gesichert.** Ein automatisches Zurückrollen gibt es nicht; klappt ein Release nicht, kommt ein neues Release mit einer Korrektur.
+- **Sicherung aufs NAS nach der Regel `on_change` mit den Standardwerten, also sobald seit einer Stunde keine Änderung mehr gekommen ist** und es seit der letzten Sicherung Änderungen gibt; bei ununterbrochenen Änderungen spätestens 4 Stunden nach der ersten ungesicherten Änderung. Ein Brautag ist damit kurz nach der letzten Eingabe gesichert.
+- Alle Apps sichern in **dieselbe NAS-Freigabe, jede in einen eigenen Ordner**.
+- Wie bei der Finanzprognose: alte Stände werden nie gelöscht, eine Marker-Datei schützt vor Sicherungen bei nicht eingebundenem NAS, nach Fehlern wird erneut versucht.
+- Letzte Sicherung, Fehler, Versionen und verfügbare Updates sind in der Oberfläche von `app-host` sichtbar; Sicherung und Update lassen sich dort per Knopf auslösen. Das Wichtigste davon zeigt auch die Brau-App selbst an (siehe Statusanzeige).
 
 ---
 
