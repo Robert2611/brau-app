@@ -1,50 +1,13 @@
 // The area "Planen" of a batch: ingredients, water and mash steps.
 
-import { repeat } from "./vendor/lit-html/directives/repeat.js";
+import { brewParts } from "./brew_parts.js";
 import { html } from "./vendor/lit-html/lit-html.js";
-
-const HOP_TYPES = [
-  ["first_wort", "Vorderwürze"],
-  ["boil", "Kochhopfen"],
-  ["whirlpool", "Whirlpool"],
-  ["dry_hop", "Dry Hop"],
-];
 
 // brew: the data of the batch; page: see brew_page.js
 export function planTemplate(brew, page) {
   const { path } = page;
 
-  const number = (label, field, unit, max) => html`
-    <number-field label=${label} unit=${unit} max=${max} field=${field} .path=${path} .value=${brew[field]}></number-field>
-  `;
-
-  const labelled = (label, content, extra = "") => html`
-    <div class="labelled ${extra}"><span aria-hidden="true">${label}</span>${content}</div>
-  `;
-
-  const variety = (kind, label, field, owner, ownerPath) => html`
-    <variety-field label=${label} kind=${kind} field=${field} .path=${ownerPath}
-      .choices=${page.choices(kind, owner[field])} .value=${owner[field]}></variety-field>
-  `;
-
-  const rowNumber = (key, row, label, field, unit, max) => html`
-    <number-field label=${label} unit=${unit} max=${max} field=${field} .path=${page.rowPath(key, row)} .value=${row[field]}></number-field>
-  `;
-
-  // A list of rows with buttons to add and remove one. name(row, index) is the
-  // text for the row in the question before it is removed.
-  const rows = (key, title, add, name, template) => html`
-    <ul class="parts" aria-label=${title}>
-      ${repeat(brew[key], (row) => row.id, (row, index) => html`
-        <li class=${key === "hops" ? "hop" : ""} data-row="${key}-${row.id}" @saved=${(event) => page.onRowSaved(key, event)}>
-          ${template(row, index, html`
-            <button class="remove" aria-label="${name(row, index)} entfernen" @click=${() => page.removeRow(key, row, name(row, index))}>×</button>
-          `)}
-        </li>
-      `)}
-    </ul>
-    <button @click=${(event) => page.addRow(key, event.currentTarget)}>${add}</button>
-  `;
+  const { number, labelled, variety, rowNumber, rows, hops, water } = brewParts(brew, page);
 
   return html`
     <div class="plan">
@@ -62,15 +25,7 @@ export function planTemplate(brew, page) {
             ${remove}
           `)}
           <h2>Hopfen</h2>
-          ${rows("hops", "Hopfen", "+ Hopfen", (row) => page.nameOf("hops", row.hop_id) ?? "Hopfen", (row, _index, remove) => html`
-            ${variety("hops", "Hopfensorte", "hop_id", row, page.rowPath("hops", row))}
-            <choice-field label="Art" field="type" required .choices=${HOP_TYPES} .path=${page.rowPath("hops", row)} .value=${row.type}></choice-field>
-            ${remove}
-            <span class="break"></span>
-            ${rowNumber("hops", row, "Menge", "amount_g", "g", 100000)}
-            ${rowNumber("hops", row, "Alphasäure", "alpha_pct", "% α", 100)}
-            ${rowNumber("hops", row, "Zeit", "time_min", "min", 100000)}
-          `)}
+          ${hops()}
           <h2>Hefe</h2>
           <div class="single">
             ${variety("yeasts", "Hefe", "yeast_id", brew, path)}
@@ -80,10 +35,7 @@ export function planTemplate(brew, page) {
         </div>
         <div>
           <h2>Wasser</h2>
-          <div class="fields">
-            ${labelled("Hauptguss", number("Hauptguss", "main_water_l", "l", 10000))}
-            ${labelled("Nachguss", number("Nachguss", "sparge_water_l", "l", 10000))}
-          </div>
+          ${water()}
           <h2>Maischen</h2>
           <div class="single">
             <span class="number">Einmaischen</span>

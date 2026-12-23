@@ -100,9 +100,9 @@ save-state:is([data-state="failed"], [data-state="invalid"]) {
 }
 .tabs a[aria-current] { border-color: var(--accent); color: var(--text); }
 
-text-field, number-field, choice-field, variety-field, date-field, notes-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-:is(text-field, number-field, choice-field, variety-field, date-field, notes-field) > :is(input, select, textarea) { flex: 1; }
-:is(text-field, number-field, choice-field, variety-field, date-field, notes-field) > .error { flex-basis: 100%; }
+text-field, number-field, choice-field, variety-field, date-field, time-field, notes-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+:is(text-field, number-field, choice-field, variety-field, date-field, time-field, notes-field) > :is(input, select, textarea) { flex: 1; }
+:is(text-field, number-field, choice-field, variety-field, date-field, time-field, notes-field) > .error { flex-basis: 100%; }
 number-field input { text-align: right; }
 .unit { min-width: 2.2em; white-space: nowrap; color: var(--muted); }
 
@@ -140,7 +140,7 @@ h2 { margin: 20px 0 8px; font-size: 1.15rem; }
 header h1 { overflow-wrap: anywhere; }
 .brew-day { color: var(--muted); }
 
-.plan { padding-bottom: 24px; }
+.plan, .area { padding-bottom: 24px; }
 .basics, .fields { display: flex; flex-wrap: wrap; gap: 12px 16px; }
 .basics { padding-top: 16px; }
 .basics .wide { flex: 1; min-width: 260px; }
@@ -162,3 +162,17 @@ header h1 { overflow-wrap: anywhere; }
 .remove { width: var(--touch); padding: 0; font-size: 1.4rem; }
 .gap { width: var(--touch); }
 .no-duration { width: 140px; }
+
+.steps { margin: 0; padding: 0; list-style: none; }
+.steps li, .mash-in, .heads { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.steps li, .mash-in { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.heads { padding-top: 16px; color: var(--muted); font-size: 0.85rem; }
+.step { width: 120px; font-weight: 600; }
+.planned { width: 140px; }
+.steps :is(.step, .planned), .mash-in :is(.step, .planned) { line-height: var(--touch); }
+.area number-field { width: 140px; }
+.times { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.times time-field, .times button { width: 160px; }
+.steps + button { margin-top: 12px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: var(--touch); margin-top: 12px; cursor: pointer; }
+.check input { width: 28px; min-height: 28px; height: 28px; margin: 0; accent-color: var(--accent); }

@@ -3,14 +3,14 @@
 import sqlite3
 from contextlib import contextmanager
 from datetime import UTC, datetime
-from typing import Annotated
+from typing import Annotated, get_args
 
 from fastapi import APIRouter, Depends, Path
 
 from .. import db
 from ..errors import ApiError
 from ..settings import Settings, get_settings
-from .models import BrewChange, Change, HopRow, MaltRow, MashStepRow, NewBrew
+from .models import BrewChange, Change, HopRow, MaltRow, MashStepRow, MeasurementChange, MeasuringPoint, NewBrew
 from .names import free_name
 
 router = APIRouter()
@@ -42,7 +42,16 @@ def fetch_brew(conn: sqlite3.Connection, brew_id: int) -> dict:
     row = conn.execute("SELECT * FROM brews WHERE id = ?", (brew_id,)).fetchone()
     if row is None:
         raise ApiError(404, "not_found")
-    return dict(row) | {"archived": bool(row["archived"])}
+    return dict(row) | {"archived": bool(row["archived"]), "iodine_ok": bool(row["iodine_ok"])}
+
+
+def fetch_measurements(conn: sqlite3.Connection, brew_id: int) -> dict:
+    """The values of every point, also of those without a row."""
+    columns = tuple(MeasurementChange.model_fields)
+    measurements = {point: dict.fromkeys(columns) for point in get_args(MeasuringPoint)}
+    for row in conn.execute("SELECT * FROM measurements WHERE brew_id = ?", (brew_id,)):
+        measurements[row["point"]] = {column: row[column] for column in columns}
+    return measurements
 
 
 def fetch_row(conn: sqlite3.Connection, table: str, brew_id: int, row_id: int) -> dict:
@@ -92,6 +101,7 @@ def get_brew(brew_id: Id, settings: Settings = Depends(get_settings)) -> dict:
         for key, table in ROW_TABLES.items():
             rows = conn.execute(f"SELECT * FROM {table} WHERE brew_id = ? ORDER BY position, id", (brew_id,))
             brew[key] = [dict(row) for row in rows]
+        brew["measurements"] = fetch_measurements(conn, brew_id)
         return brew
 
 
@@ -120,6 +130,21 @@ def suggest_alpha(conn: sqlite3.Connection, row: dict, values: dict) -> dict:
     if default is None and row.get("hop_id") is None:
         return values
     return values | {"alpha_pct": default}
+
+
+def measure_duration(_conn: sqlite3.Connection, row: dict, values: dict) -> dict:
+    """A changed start or end sets the measured duration. It is empty while the
+    times don't make one; a duration without both times was entered by hand and stays."""
+    times = ("started_at", "ended_at")
+    before = [row.get(field) for field in times]
+    after = [values.get(field, row.get(field)) for field in times]
+    if after == before or "measured_min" in values:
+        return values
+    if all(after):
+        start, end = map(datetime.fromisoformat, after)
+        minutes = (end - start).total_seconds() / 60
+        return values | {"measured_min": minutes if 0 <= minutes <= 100_000 else None}
+    return values | {"measured_min": None} if all(before) else values
 
 
 def add_row_routes(path: str, table: str, model: type[Change], complete=lambda _conn, _row, values: values) -> None:
@@ -160,4 +185,20 @@ def add_row_routes(path: str, table: str, model: type[Change], complete=lambda _
 
 add_row_routes("malts", "brew_malts", MaltRow)
 add_row_routes("hops", "brew_hops", HopRow, suggest_alpha)
-add_row_routes("mash-steps", "mash_steps", MashStepRow)
+add_row_routes("mash-steps", "mash_steps", MashStepRow, measure_duration)
+
+
+@router.patch("/api/brews/{brew_id}/measurements/{point}")
+def change_measurement(
+    brew_id: Id, point: MeasuringPoint, body: MeasurementChange, settings: Settings = Depends(get_settings)
+) -> dict:
+    """Changes only the fields that were sent."""
+    values = body.model_dump(exclude_unset=True)
+    with write(settings) as conn:
+        fetch_brew(conn, brew_id)
+        if values:
+            conn.execute("INSERT OR IGNORE INTO measurements (brew_id, point) VALUES (?, ?)", (brew_id, point))
+            row = conn.execute("SELECT id FROM measurements WHERE brew_id = ? AND point = ?", (brew_id, point)).fetchone()
+            update(conn, "measurements", row["id"], values)
+            touch(conn, brew_id)
+        return fetch_measurements(conn, brew_id)[point]

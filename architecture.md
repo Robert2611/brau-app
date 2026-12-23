@@ -88,6 +88,8 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 ## Dauer einer Rast
 
 - „Start“ und „Ende“ schreiben die Uhrzeit. Stehen beide, setzt das Backend `measured_min` auf die Differenz.
+- Liegt das Ende vor dem Beginn oder wird eine der beiden Uhrzeiten geleert, ist die Dauer leer.
+- Die Oberfläche zeigt nur die Uhrzeit und findet das Datum selbst: Eine Korrektur bleibt so nah wie möglich am bisherigen Wert, ein neues Ende liegt nach dem Beginn. So stimmt die Dauer auch über Mitternacht.
 - Eine von Hand eingetragene Dauer bleibt stehen, bis sich eine der beiden Uhrzeiten wieder ändert.
 
 ---
@@ -99,7 +101,9 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Kommt die Seite wieder in den Vordergrund, lädt sie den aktuellen Stand, sofern nichts Ungespeichertes offen ist (`fresh_data.js`).
 - Der Kopf des Suds zeigt „gespeichert“, „speichert …“ oder deutlich „nicht gespeichert“. Bei einem Verbindungsfehler bleibt die Eingabe stehen und wird erneut gesendet; beim Schließen der Seite warnt der Browser.
 - Ungültige Eingaben werden am Feld gemeldet und nicht gespeichert.
-- Alle Änderungen laufen durch eine Warteschlange (`saver.js`), eine nach der anderen. Sie bleiben dort, bis das Backend geantwortet hat, auch wenn inzwischen eine andere Seite der App offen ist. Ein neuerer Wert für dasselbe Feld ersetzt einen wartenden.
+- Alle Änderungen laufen durch eine Warteschlange (`saver.js`), eine nach der anderen. Sie bleiben dort, bis das Backend geantwortet hat, auch wenn inzwischen eine andere Seite der App offen ist. Ein neuerer Wert für dasselbe Feld ersetzt einen wartenden und wird zuletzt gesendet.
+- Ein offener Sud bleibt beim Wechsel des Bereichs im Speicher der Seite, samt allen noch nicht gesendeten Eingaben. Das Laden eines anderen Suds braucht eine Verbindung. Die Warteschlange übersteht kein Neuladen der Seite.
+- Lehnt das Backend einen Wert ab, dessen Feld nicht mehr zu sehen ist, erscheint ein Hinweis, und die Seite lädt den gespeicherten Stand.
 
 ---
 
@@ -113,7 +117,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 | `POST /api/brews/{id}/copy` | Kopie anlegen |
 | `POST /api/brews/{id}/malts`, `/hops`, `/mash-steps` | Zeile hinzufügen |
 | `PATCH`, `DELETE /api/brews/{id}/malts/{row}` usw. | Zeile ändern oder entfernen |
-| `PATCH /api/brews/{id}/measurements/{point}` | Messwerte eines Messpunkts |
+| `PATCH /api/brews/{id}/measurements/{point}` | Messwerte eines Messpunkts; `GET` des Suds liefert alle drei unter `measurements` |
 | `GET`, `POST /api/hops`, `/malts`, `/yeasts`; `PATCH …/{id}` | Stammdaten |
 | `GET /api/app-host/status` | Status aus der Datei von `app-host` |
 | `GET /healthz` | Health-Check, als Einziges ohne Anmeldung |

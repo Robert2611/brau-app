@@ -85,9 +85,23 @@ def _brews(conn: sqlite3.Connection) -> None:
         conn.execute(f"CREATE INDEX {table}_brew ON {table} (brew_id)")
 
 
+def _measurements(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """CREATE TABLE measurements (
+            id INTEGER PRIMARY KEY,
+            brew_id INTEGER NOT NULL REFERENCES brews (id),
+            point TEXT NOT NULL CHECK (point IN ('pre_boil', 'post_boil', 'post_fermentation')),
+            plato REAL,
+            plato_optical REAL,
+            volume_l REAL,
+            UNIQUE (brew_id, point)
+        )"""
+    )
+
+
 # Migration n is MIGRATIONS[n - 1]. Use conn.execute(), not executescript():
 # that would commit in the middle.
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data, _brews]
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data, _brews, _measurements]
 
 
 class DatabaseTooNew(RuntimeError):

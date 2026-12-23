@@ -2,6 +2,9 @@
 //
 // A change stays in the queue until the backend has answered. Without a
 // connection it is sent again, also when the page shows something else by then.
+//
+// Events: "change" (of the state), "queued" (detail: the change), "answer" (detail:
+// {change, answer}) and "rejected" (a change that trying again won't fix).
 
 import { request } from "./api.js";
 
@@ -33,13 +36,15 @@ class Saver extends EventTarget {
     return this.#invalid.size > 0 ? "invalid" : "saved";
   }
 
-  // Adds a change. A newer change with the same key replaces a waiting one.
+  // Adds a change. A newer change with the same key replaces a waiting one, at the
+  // end: what was entered last is also sent last.
   // onDone gets the answer, onError an ApiError that trying again won't fix.
   save(change) {
     this.changes += 1;
     const waiting = this.#queue.findIndex((other, index) => other.key === change.key && !(index === 0 && this.#sending));
-    if (waiting >= 0) this.#queue[waiting] = change;
-    else this.#queue.push(change);
+    if (waiting >= 0) this.#queue.splice(waiting, 1);
+    this.#queue.push(change);
+    this.dispatchEvent(new CustomEvent("queued", { detail: change }));
     this.#update();
     this.#send();
   }
@@ -76,8 +81,13 @@ class Saver extends EventTarget {
       }
       this.#failed = false;
       this.#queue.shift();
-      if (error) change.onError?.(error);
-      else change.onDone?.(answer);
+      if (error) {
+        change.onError?.(error);
+        this.dispatchEvent(new Event("rejected"));
+      } else {
+        this.dispatchEvent(new CustomEvent("answer", { detail: { change, answer } }));
+        change.onDone?.(answer);
+      }
       this.#update();
     }
     this.#sending = false;

@@ -8,25 +8,6 @@ from playwright.sync_api import expect
 from .test_start_page import fits
 
 
-@pytest.fixture
-def api(app_page, base_url):
-    """Sends a request like another device would, and returns the answer."""
-    def send(method, path, **body):
-        response = app_page.request.fetch(f"/api/{path}", method=method, data=None if method in ("GET", "DELETE") else body, headers={"Origin": base_url})
-        assert response.ok, response.text()
-        return response.json()
-    return send
-
-
-@pytest.fixture
-def brew(app_page, api):
-    """A new batch, opened."""
-    brew = api("POST", "brews", name="Helles")
-    app_page.goto(f"/#/brews/{brew['id']}")
-    expect(app_page.get_by_role("heading", name="Helles")).to_be_visible()
-    return brew
-
-
 def saved(page):
     expect(page.get_by_role("status")).to_have_text("gespeichert")
 
@@ -299,7 +280,7 @@ def test_changes_of_another_device_appear(app_page, api, brew):
 
 
 def test_other_areas_and_unknown_brew(app_page, brew, page_errors):
-    for area in ("Maischen", "Kochen", "Gärung/Abfüllung"):
+    for area in ("Gärung/Abfüllung", "Planen"):
         app_page.get_by_role("link", name=area).click()
         expect(app_page.get_by_role("link", name=area)).to_have_attribute("aria-current", "page")
         assert fits(app_page)

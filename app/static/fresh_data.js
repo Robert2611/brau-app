@@ -40,8 +40,14 @@ export function keepFresh(fetchData, onData, onError) {
     }
   };
 
+  // the page may show a value that the backend didn't take
+  const onRejected = () => {
+    stale = true;
+  };
+
   document.addEventListener("visibilitychange", onVisible);
   saver.addEventListener("change", onSaved);
+  saver.addEventListener("rejected", onRejected);
   load();
   return {
     load,
@@ -49,6 +55,7 @@ export function keepFresh(fetchData, onData, onError) {
       active = false;
       document.removeEventListener("visibilitychange", onVisible);
       saver.removeEventListener("change", onSaved);
+      saver.removeEventListener("rejected", onRejected);
     },
   };
 }

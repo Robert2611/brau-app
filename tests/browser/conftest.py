@@ -4,6 +4,7 @@ import time
 
 import pytest
 import uvicorn
+from playwright.sync_api import expect
 
 from app.main import create_app
 
@@ -66,3 +67,22 @@ def app_page(browser, base_url, screen, page_errors):
     yield page
     context.close()
     assert page_errors == []
+
+
+@pytest.fixture
+def api(app_page, base_url):
+    """Sends a request like another device would, and returns the answer."""
+    def send(method, path, **body):
+        response = app_page.request.fetch(f"/api/{path}", method=method, data=None if method in ("GET", "DELETE") else body, headers={"Origin": base_url})
+        assert response.ok, response.text()
+        return response.json()
+    return send
+
+
+@pytest.fixture
+def brew(app_page, api):
+    """A new batch, opened."""
+    brew = api("POST", "brews", name="Helles")
+    app_page.goto(f"/#/brews/{brew['id']}")
+    expect(app_page.get_by_role("heading", name="Helles")).to_be_visible()
+    return brew

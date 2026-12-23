@@ -1,7 +1,9 @@
 // The page of one batch: the head and the four areas.
 
-import { formatDate } from "./fields.js";
+import { boilTemplate } from "./boil_area.js";
+import { formatDate, today } from "./fields.js";
 import { keepFresh } from "./fresh_data.js";
+import { mashTemplate } from "./mash_area.js";
 import { message } from "./messages.js";
 import { planTemplate } from "./plan_area.js";
 import "./save_state.js";
@@ -21,7 +23,17 @@ export const AREAS = Object.keys(TITLES);
 // The rows of a batch: key in its data -> part of the address
 const ROW_PATHS = { malts: "malts", hops: "hops", mash_steps: "mash-steps" };
 
-// Shows the page and returns a function that ends it.
+// The area for today: planning before the brew day, the end after it.
+function areaOfToday(brew) {
+  if (brew.brew_date === null || brew.brew_date > today()) return "plan";
+  return brew.brew_date === today() ? "mash" : "fermentation";
+}
+
+// Shows the page. area: one of AREAS, or null for the one that fits today.
+// Returns {id, show(area), end()}.
+//
+// The page keeps the batch in memory with everything that was entered, saved or
+// not, so all areas show the same values, also without a connection.
 export function showBrewPage(root, id, area) {
   const path = `api/brews/${id}`;
   let active = true;
@@ -41,6 +53,7 @@ export function showBrewPage(root, id, area) {
       brew = loaded;
       varieties = lists;
       error = null;
+      area ??= areaOfToday(brew);
       draw();
       // a new batch gets its name first
       if (first && area === "plan" && brew.name.replace(/ \(\d+\)$/, "") === NEW_BREW_NAME) {
@@ -60,23 +73,65 @@ export function showBrewPage(root, id, area) {
     draw();
   };
 
+  // Puts values into the part of the batch that belongs to the address.
+  function apply(target, values) {
+    if (!active || brew === null) return;
+    const [part, partId] = target.slice(path.length + 1).split("/");
+    const key = Object.keys(ROW_PATHS).find((other) => ROW_PATHS[other] === part);
+    if (target === path) brew = { ...brew, ...values };
+    else if (part === "measurements") {
+      brew = { ...brew, measurements: { ...brew.measurements, [partId]: { ...brew.measurements[partId], ...values } } };
+    } else if (key) brew = { ...brew, [key]: brew[key].map((row) => (String(row.id) === partId ? { ...row, ...values } : row)) };
+    error = null;
+    draw();
+  }
+
+  const isPart = (change) => change.method === "PATCH" && (change.path === path || change.path.startsWith(`${path}/`));
+
+  function onQueued({ detail: change }) {
+    if (isPart(change)) apply(change.path, change.body);
+  }
+
+  function onAnswer({ detail: { change, answer } }) {
+    if (!isPart(change)) return;
+    // newer input for a field is still on its way
+    apply(change.path, Object.fromEntries(Object.entries(answer).filter(([field]) => !saver.has(`${change.path}#${field}`))));
+  }
+
+  function onVariety({ detail: { kind, row } }) {
+    if (varieties === null || varieties[kind].some((other) => other.id === row.id)) return;
+    varieties = { ...varieties, [kind]: [...varieties[kind], row] };
+    draw();
+  }
+
   const page = {
     path,
+    measurementPath: (point) => `${path}/measurements/${point}`,
+
+    // Saves a value that doesn't come from one of the fields.
+    set(target, field, value) {
+      saver.save({
+        key: `${target}#${field}`,
+        method: "PATCH",
+        path: target,
+        body: { [field]: value },
+        onError: (problem) => alert(`Nicht gespeichert: ${message(problem)}`),
+      });
+    },
+
     rowPath: (key, row) => `${path}/${ROW_PATHS[key]}/${row.id}`,
 
-    // [id, name] of what can be chosen: archived entries only where they are in use
-    choices: (kind, chosen) =>
-      varieties[kind]
+    // [id, name] of what can be chosen: archived entries only where they are in use.
+    // Hops of this batch come first, the last one on top.
+    choices(kind, chosen) {
+      const used = kind === "hops" ? brew.hops.map((row) => row.hop_id) : [];
+      return varieties[kind]
         .filter((row) => !row.archived || row.id === chosen)
-        .sort((a, b) => a.name.localeCompare(b.name, "de"))
-        .map((row) => [row.id, row.name]),
+        .sort((a, b) => used.lastIndexOf(b.id) - used.lastIndexOf(a.id) || a.name.localeCompare(b.name, "de"))
+        .map((row) => [row.id, row.name]);
+    },
 
     nameOf: (kind, chosen) => varieties[kind].find((row) => row.id === chosen)?.name,
-
-    onRowSaved(key, event) {
-      event.stopPropagation(); // it isn't a field of the batch
-      setRows(key, brew[key].map((row) => (row.id === event.detail.id ? event.detail : row)));
-    },
 
     addRow(key, button) {
       saver.save({
@@ -87,7 +142,7 @@ export function showBrewPage(root, id, area) {
         onDone: (row) => {
           const stayed = document.activeElement === button || document.activeElement === document.body;
           setRows(key, [...brew[key], row]);
-          if (active && stayed) root.querySelector(`[data-row="${key}-${row.id}"] :is(input, select)`).focus();
+          if (active && stayed) root.querySelector(`[data-row="${key}-${row.id}"] :is(input, select)`)?.focus();
         },
         onError: fail,
       });
@@ -115,15 +170,11 @@ export function showBrewPage(root, id, area) {
     draw();
   }
 
-  function onSaved(event) {
-    brew = { ...brew, ...event.detail };
-    error = null;
-    draw();
-  }
-
-  function onCreated({ detail: { kind, row } }) {
-    if (!varieties[kind].some((other) => other.id === row.id)) varieties[kind] = [...varieties[kind], row];
-    draw();
+  function areaTemplate() {
+    if (area === "plan") return planTemplate(brew, page);
+    if (area === "mash") return mashTemplate(brew, page);
+    if (area === "boil") return boilTemplate(brew, page);
+    return html`<p class="empty">Dieser Bereich kommt mit einer der nächsten Versionen.</p>`;
   }
 
   function contentTemplate() {
@@ -135,9 +186,7 @@ export function showBrewPage(root, id, area) {
       <nav class="tabs" aria-label="Bereiche">
         ${AREAS.map((other) => html`<a href="#/brews/${id}/${other}" aria-current=${other === area ? "page" : nothing}>${TITLES[other]}</a>`)}
       </nav>
-      <div @saved=${onSaved} @created=${onCreated}>
-        ${area === "plan" ? planTemplate(brew, page) : html`<p class="empty">Dieser Bereich kommt mit einer der nächsten Versionen.</p>`}
-      </div>
+      ${areaTemplate()}
     `;
   }
 
@@ -158,9 +207,19 @@ export function showBrewPage(root, id, area) {
     );
   }
 
+  const listeners = { queued: onQueued, answer: onAnswer, variety: onVariety };
+  for (const [name, listener] of Object.entries(listeners)) saver.addEventListener(name, listener);
   draw();
-  return () => {
-    active = false;
-    data.end();
+  return {
+    id,
+    show(other) {
+      area = other ?? (brew && areaOfToday(brew));
+      draw();
+    },
+    end() {
+      active = false;
+      data.end();
+      for (const [name, listener] of Object.entries(listeners)) saver.removeEventListener(name, listener);
+    },
   };
 }

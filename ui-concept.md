@@ -63,6 +63,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ```
 
 - Jede Eingabe wird automatisch gespeichert; einen Speichern-Knopf gibt es nicht. Links steht, ob alles gespeichert ist. Klappt es nicht, erscheint deutlich „nicht gespeichert“.
+- Fällt die Verbindung aus, während ein Sud offen ist, geht es in allen Bereichen weiter: Eingaben bleiben sichtbar und werden später gesendet. Neue Zeilen erscheinen erst mit der Verbindung.
 - Sude werden archiviert statt gelöscht.
 - Gibt es Name und Brautag schon, hängt die App „(2)“ an den Namen an.
 
@@ -116,6 +117,8 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 - „Start“ und „Ende“ tragen die aktuelle Uhrzeit ein; die App berechnet daraus die gemessene Dauer.
 - Uhrzeiten und Dauer lassen sich durch Antippen korrigieren.
 - Die Knöpfe sind freiwillig: Temperatur und Dauer kann man auch ohne sie eintragen.
+- „Eingemaischt“ hält den Zeitpunkt des Einmaischens fest.
+- Rasten entfernen kann man im Bereich „Planen“.
 
 # Kochen
 
@@ -131,6 +134,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ```
 
 - Der geplante Hopfen steht schon da. Abweichungen überschreiben den Wert.
+- „Start“ trägt den Kochbeginn als Uhrzeit ein.
 - Bei der Auswahl der Hopfensorte stehen die in diesem Sud zuletzt verwendeten Sorten oben.
 
 # Gärung/Abfüllung
