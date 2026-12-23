@@ -5,7 +5,7 @@ import pytest
 ROWS = {
     "malts": ("malts", {"amount_kg": 4.5}),
     "hops": ("hops", {"amount_g": 20, "time_min": 60, "type": "dry_hop", "alpha_pct": 7.5}),
-    "mash-steps": ("mash_steps", {"planned_temp_c": 63, "planned_min": 45}),
+    "mash-steps": ("mash_steps", {"planned_temp_c": 63, "planned_min": 45, "measured_temp_c": 64, "measured_min": 48}),
 }
 
 
@@ -48,7 +48,8 @@ def test_plan_a_brew(client, path):
     yeast = post(client, "yeasts", name="W-34/70")
     values = {
         "brew_date": "2027-01-09", "planned_volume_l": 20, "yeast_id": yeast["id"], "yeast_g": 11.5,
-        "main_water_l": 18, "sparge_water_l": 14, "mash_in_planned_c": 57, "boil_min": 70, "notes": "Zeile 1\nZeile 2 ",
+        "main_water_l": 18, "sparge_water_l": 14, "mash_in_planned_c": 57, "boil_min": 70,
+        "mash_in_measured_c": 58, "mash_in_at": "2027-01-09T09:12", "boil_started_at": "2027-01-09T12:30", "notes": "Zeile 1\nZeile 2 ",
     }
     for field, value in values.items():
         assert patch(client, path, **{field: value})[field] == value
@@ -60,7 +61,8 @@ def test_plan_a_brew(client, path):
 
 @pytest.mark.parametrize("change", [
     {"name": None}, {"name": " "}, {"brew_date": "gestern"}, {"brew_date": "0202-01-09"}, {"planned_volume_l": -1},
-    {"mash_in_planned_c": 200}, {"yeast_id": "x"}, {"created_at": "2026-01-01"}, {"id": 5}, {"unknown": 1},
+    {"mash_in_at": "09:12"}, {"mash_in_at": "2027-02-30T09:12"}, {"mash_in_at": "2027-01-09T09:12:30"},
+    {"mash_in_at": "0002-01-09T09:12"}, {"iodine_ok": None}, {"mash_in_planned_c": 200}, {"yeast_id": "x"}, {"created_at": "2026-01-01"}, {"id": 5}, {"unknown": 1},
 ])
 def test_invalid_changes(client, path, change):
     before = client.get(f"/api/{path}").json()
@@ -167,3 +169,57 @@ def test_changing_a_row_updates_the_brew(client, path, monkeypatch):
 def test_brews_cannot_be_deleted(client, path):
     assert client.delete(f"/api/{path}").status_code == 405
     assert client.get("/api/brews/999").status_code == 404
+
+
+def test_iodine_test(client, path):
+    assert client.get(f"/api/{path}").json()["iodine_ok"] is False
+    assert patch(client, path, iodine_ok=True)["iodine_ok"] is True
+    assert client.get(f"/api/{path}").json()["iodine_ok"] is True
+    assert patch(client, path, iodine_ok=False)["iodine_ok"] is False
+
+
+def test_measurements(client, path):
+    empty = {"plato": None, "plato_optical": None, "volume_l": None}
+    assert client.get(f"/api/{path}").json()["measurements"] == {
+        "pre_boil": empty, "post_boil": empty, "post_fermentation": empty,
+    }
+    assert patch(client, f"{path}/measurements/pre_boil", plato=11.5) == empty | {"plato": 11.5}
+    assert patch(client, f"{path}/measurements/pre_boil", volume_l=24) == empty | {"plato": 11.5, "volume_l": 24}
+    assert patch(client, f"{path}/measurements/pre_boil", plato=None, plato_optical=11.8) == {
+        "plato": None, "plato_optical": 11.8, "volume_l": 24,
+    }
+    patch(client, f"{path}/measurements/post_boil", plato=13)
+    other = post(client, "brews", name="Pils")
+    assert client.get(f"/api/brews/{other['id']}").json()["measurements"]["post_boil"] == empty
+    measurements = client.get(f"/api/{path}").json()["measurements"]
+    assert (measurements["pre_boil"]["volume_l"], measurements["post_boil"]["plato"]) == (24, 13)
+
+
+def test_invalid_measurements(client, path):
+    assert client.patch(f"/api/{path}/measurements/later", json={"plato": 1}).status_code == 422
+    assert client.patch(f"/api/{path}/measurements/pre_boil", json={"plato": -1}).status_code == 422
+    assert client.patch(f"/api/{path}/measurements/pre_boil", json={"density": 1}).status_code == 422
+    assert client.patch("/api/brews/999/measurements/pre_boil", json={"plato": 1}).status_code == 404
+
+
+def test_duration_from_start_and_end(client, path):
+    step = post(client, f"{path}/mash-steps")
+    step_path = f"{path}/mash-steps/{step['id']}"
+    assert patch(client, step_path, started_at="2027-01-09T23:50")["measured_min"] is None
+    assert patch(client, step_path, ended_at="2027-01-10T00:38")["measured_min"] == 48
+    # corrected by hand: stays until one of the times changes
+    assert patch(client, step_path, measured_min=50)["measured_min"] == 50
+    assert patch(client, step_path, measured_temp_c=64)["measured_min"] == 50
+    assert patch(client, step_path, ended_at="2027-01-10T00:38")["measured_min"] == 50
+    assert patch(client, step_path, started_at="2027-01-09T23:40")["measured_min"] == 58
+    # an end before the start makes no duration, nor does a missing time
+    assert patch(client, step_path, started_at="2027-01-10T01:00")["measured_min"] is None
+    assert patch(client, step_path, ended_at="2027-01-10T01:30")["measured_min"] == 30
+    assert patch(client, step_path, ended_at=None)["measured_min"] is None
+
+
+def test_duration_without_times_stays(client, path):
+    step = post(client, f"{path}/mash-steps", measured_min=45)
+    step_path = f"{path}/mash-steps/{step['id']}"
+    assert patch(client, step_path, started_at="2027-01-09T09:30")["measured_min"] == 45
+    assert patch(client, step_path, started_at=None)["measured_min"] == 45

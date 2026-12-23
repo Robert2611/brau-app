@@ -5,6 +5,7 @@
 //   <choice-field label="Typ" .choices=${[["top", "obergärig"]]} …></choice-field>
 //   <variety-field label="Hopfensorte" kind="hops" .choices=${[[1, "Perle"]]} …></variety-field>
 //   <date-field label="Brautag" …></date-field>
+//   <time-field label="Ende" .day=${"2027-01-09"} .after=${"2027-01-09T09:30"} …></time-field>
 //   <notes-field label="Notizen" …></notes-field>
 //
 // A saved field sends "saved" with the answer of the backend (event.detail).
@@ -234,7 +235,7 @@ const NEW = "new";
 
 // A choice from the master data (kind: hops, malts or yeasts). A missing entry is
 // created here: the last choice turns the list into a field for its name.
-// Sends "created" with the new entry.
+// The saver sends "variety" with the new entry, for the page that keeps the lists.
 class VarietyField extends ChoiceField {
   #newName;
 
@@ -331,6 +332,7 @@ class VarietyField extends ChoiceField {
 
   // Also when the page is gone by now: the entry was created to be used here.
   #choose(row) {
+    saver.dispatchEvent(new CustomEvent("variety", { detail: { kind: this.getAttribute("kind"), row } }));
     if (!this.choices.some(([value]) => value === row.id)) this.choices = [...this.choices, [row.id, row.name]];
     const stayed = document.activeElement === this.#newName;
     this.input.hidden = false;
@@ -338,7 +340,6 @@ class VarietyField extends ChoiceField {
     this.#closeNew();
     this.input.value = this.format(row.id);
     super.commit();
-    this.dispatchEvent(new CustomEvent("created", { detail: { kind: this.getAttribute("kind"), row }, bubbles: true }));
   }
 
   disconnectedCallback() {
@@ -382,6 +383,60 @@ class DateField extends SavingField {
   }
 }
 
+const pad = (number) => String(number).padStart(2, "0");
+const localDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const localTime = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+export const today = () => localDay(new Date());
+export const now = () => `${today()}T${localTime(new Date())}`;
+
+// A time of day. Its value also has the date, so that a duration is right across
+// midnight; the field finds it: next to the value before, else the first one after
+// .after or the last one before .before, else .day.
+class TimeField extends SavingField {
+  day = "";
+  after = null;
+  before = null;
+
+  createInput() {
+    const input = document.createElement("input");
+    input.type = "time";
+    return input;
+  }
+
+  // like DateField: other valid times come up while typing
+  get saveOn() {
+    return "blur";
+  }
+
+  get unsaved() {
+    return super.unsaved || Boolean(this.input?.validity.badInput);
+  }
+
+  format(value) {
+    return value ? value.slice(11, 16) : "";
+  }
+
+  parse(text) {
+    if (this.input.validity.badInput) return { error: "Bitte eine vollständige Uhrzeit eingeben." };
+    if (text === "") return { value: null };
+    if (text === this.format(this.value)) return { value: this.value };
+    const near = this.value ?? this.after ?? this.before;
+    if (!near) return { value: `${this.day}T${text}` };
+    const moments = [-1, 0, 1].map((days) => {
+      const date = new Date(`${near.slice(0, 10)}T12:00`);
+      date.setDate(date.getDate() + days);
+      return `${localDay(date)}T${text}`;
+    });
+    if (this.value) {
+      const distance = (moment) => Math.abs(new Date(moment) - new Date(this.value));
+      return { value: moments.reduce((best, moment) => (distance(moment) < distance(best) ? moment : best)) };
+    }
+    if (this.after) return { value: moments.find((moment) => moment >= this.after) };
+    return { value: moments.findLast((moment) => moment <= this.before) };
+  }
+}
+
 const NOTES_PAUSE_MS = 1000;
 
 // A long text. It is also saved when typing pauses.
@@ -418,7 +473,16 @@ customElements.define("number-field", NumberField);
 customElements.define("choice-field", ChoiceField);
 customElements.define("variety-field", VarietyField);
 customElements.define("date-field", DateField);
+customElements.define("time-field", TimeField);
 customElements.define("notes-field", NotesField);
+
+// Before the page goes away: input that can't be saved is lost, so say it.
+export function warnAboutInvalid() {
+  const lost = [...document.querySelectorAll("main *")]
+    .filter((element) => element instanceof SavingField && element.input.getAttribute("aria-invalid") === "true")
+    .map((field) => `${field.getAttribute("label")} „${field.input.value}“`);
+  if (lost.length > 0) alert(`Nicht gespeichert, weil ungültig: ${lost.join(", ")}`);
+}
 
 // Whether any field on the page holds input that isn't saved.
 export function anyUnsaved() {

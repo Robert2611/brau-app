@@ -44,10 +44,10 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 4. Brautag
 
-- [ ] Bereich „Maischen“: gemessene Werte, Start/Ende, Jodprobe
-- [ ] Bereich „Kochen“: Messwerte, Kochbeginn, Hopfen anpassen
-- [ ] Passender Bereich beim Öffnen
-- [ ] Verhalten bei Verbindungsfehlern
+- [x] Bereich „Maischen“: gemessene Werte, Start/Ende, Jodprobe
+- [x] Bereich „Kochen“: Messwerte, Kochbeginn, Hopfen anpassen
+- [x] Passender Bereich beim Öffnen
+- [x] Verhalten bei Verbindungsfehlern
 
 **Fertig, wenn:** ein Brautag im Browser-Test vollständig nur per Touch durchläuft, im Quer- und Hochformat.
 

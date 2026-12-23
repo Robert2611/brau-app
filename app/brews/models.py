@@ -1,22 +1,35 @@
 """What can be written to a batch. The fields of a model are the writable
 columns of its table. Everything but the name may be empty (None)."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 NAME_LENGTH = 100
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_LENGTH)]
 Notes = Annotated[str, StringConstraints(max_length=20_000)]
 Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2999, 12, 31))]
+
+
+def _real_moment(text: str) -> str:
+    if datetime.fromisoformat(text).year < 2000:
+        raise ValueError("too long ago")
+    return text
+
+
+# local time without seconds, like "2027-01-09T09:30"
+Moment = Annotated[
+    str, StringConstraints(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$"), AfterValidator(_real_moment)
+]
 Reference = Annotated[int, Field(ge=1, le=2**63 - 1)]
 Liters = Annotated[float, Field(ge=0, le=10_000)]
 Kilograms = Annotated[float, Field(ge=0, le=10_000)]
 Grams = Annotated[float, Field(ge=0, le=100_000)]
 Percent = Annotated[float, Field(ge=0, le=100)]
 Celsius = Annotated[float, Field(ge=0, le=110)]
+Plato = Annotated[float, Field(ge=0, le=100)]
 Minutes = Annotated[float, Field(ge=0, le=100_000)]
 
 
@@ -39,7 +52,11 @@ class BrewChange(Change):
     main_water_l: Liters | None = None
     sparge_water_l: Liters | None = None
     mash_in_planned_c: Celsius | None = None
+    mash_in_measured_c: Celsius | None = None
+    mash_in_at: Moment | None = None
+    iodine_ok: bool = False
     boil_min: Minutes | None = None
+    boil_started_at: Moment | None = None
     notes: Notes | None = None
 
 
@@ -59,3 +76,16 @@ class HopRow(Change):
 class MashStepRow(Change):
     planned_temp_c: Celsius | None = None
     planned_min: Minutes | None = None
+    measured_temp_c: Celsius | None = None
+    measured_min: Minutes | None = None
+    started_at: Moment | None = None
+    ended_at: Moment | None = None
+
+
+MeasuringPoint = Literal["pre_boil", "post_boil", "post_fermentation"]
+
+
+class MeasurementChange(Change):
+    plato: Plato | None = None
+    plato_optical: Plato | None = None
+    volume_l: Liters | None = None
