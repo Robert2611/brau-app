@@ -27,6 +27,7 @@ function render(element, status) {
   element.hidden = false;
 }
 
+// Keeps the line up to date and returns a function that ends it.
 export function startLastBackup(element) {
   async function refresh() {
     try {
@@ -37,5 +38,6 @@ export function startLastBackup(element) {
     }
   }
   refresh();
-  setInterval(refresh, INTERVAL_MS);
+  const timer = setInterval(refresh, INTERVAL_MS);
+  return () => clearInterval(timer);
 }

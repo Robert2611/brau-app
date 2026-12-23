@@ -149,4 +149,20 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 # Stammdaten
 
-Drei einfache Listen für Hopfen, Malz und Hefe mit Anlegen, Bearbeiten und Archivieren. Archivierte Einträge fehlen in den Auswahllisten und lassen sich zurückholen.
+Drei einfache Listen für Hopfen, Malz und Hefe mit Anlegen, Bearbeiten und Archivieren.
+
+```text
+┌─────────────────────────────────────────────────┐
+│ [ ‹ Sude ]  Stammdaten              gespeichert │
+│ HOPFEN    Malz    Hefe                          │
+│ [ Neue Hopfensorte              ] [ + Anlegen ] │
+│ Name                     Alphasäure             │
+│ [ Hallertauer      ]     [ 4,0 ] %  [Archivieren]│
+│ [ Perle            ]     [ 7,5 ] %  [Archivieren]│
+│ [ Archivierte anzeigen (1) ]                    │
+└─────────────────────────────────────────────────┘
+```
+
+- Ein neuer Eintrag braucht nur einen Namen. Er entsteht beim Verlassen des Feldes, mit Enter oder mit „Anlegen“ und steht zuerst oben; beim nächsten Öffnen ist die Liste nach Namen sortiert.
+- Jeder Name kommt pro Liste nur einmal vor, archivierte zählen mit.
+- Archivierte Einträge fehlen in den Auswahllisten und lassen sich zurückholen.

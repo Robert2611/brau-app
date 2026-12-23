@@ -39,6 +39,9 @@ headless shell: the full Chrome handles the login differently).
 - Everything works by touch alone, in landscape and portrait: nothing needs a keyboard,
   hover or a right click. Tap targets are at least `--touch` (48px) high.
 - Values are shown as text, never as HTML.
+- **Saving:** every input saves itself through `saver.js` when it is left; there is no save
+  button. Build pages from the fields in `fields.js`, and send other changes with
+  `saver.save()`, never with `request()` directly.
 - **Migrations** (`app/db/migrations.py`): append only. Never change a released one, never
   delete data in one.
 - **Writes** go through `db.write()`, one at a time in one process. Don't add uvicorn workers.
