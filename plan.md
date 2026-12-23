@@ -21,7 +21,7 @@ Jeder Schritt endet mit grünen Tests und lässt sich einzeln ansehen. Ein Schri
 - [ ] `CLAUDE.md` und `README.md`
 - [ ] Release-Pull-Request für v0.1.0 gemergt, Image auf ghcr.io für `app-host` abrufbar, App auf der VM aufgenommen (von Hand)
 
-**Fertig, wenn:** die leere App auf der VM unter Port 8081 mit Anmeldung läuft `app-host` sie ohne Fehler sichert und release-please nach der nächsten Änderung von selbst einen neuen Release-Pull-Request öffnet.
+**Fertig, wenn:** die leere App auf der VM unter Port 8081 mit Anmeldung läuft, `app-host` sie ohne Fehler sichert und release-please nach der nächsten Änderung von selbst einen neuen Release-Pull-Request öffnet.
 
 ## 2. Stammdaten
 
