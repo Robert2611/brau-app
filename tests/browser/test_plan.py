@@ -306,3 +306,24 @@ def test_other_areas_and_unknown_brew(app_page, brew, page_errors):
     app_page.goto("/#/brews/999")
     expect(app_page.get_by_role("alert").filter(has_text="Diesen Eintrag gibt es nicht mehr.")).to_be_visible()
     page_errors.clear()
+
+
+def test_alpha_that_arrives_late_is_replaced_by_typing(app_page, api, brew):
+    """The answer comes when the field already has the focus: typing replaces
+    the suggested value, as if it had been there before."""
+    api("POST", "hops", name="Perle", default_alpha_pct=7.5)
+    api("POST", f"brews/{brew['id']}/hops")
+    app_page.reload()
+    held = []
+    app_page.route("**/hops/1", lambda route: route.continue_() if held else held.append(route))
+    app_page.get_by_label("Hopfensorte", exact=True).select_option("Perle")
+    alpha = app_page.get_by_label("Alphasäure")
+    alpha.focus()
+    expect(app_page.get_by_role("status")).to_have_text("speichert …")
+    held[0].continue_()
+    expect(alpha).to_have_value("7,5")
+    app_page.keyboard.type("6,8")
+    app_page.keyboard.press("Tab")
+    expect(alpha).to_have_value("6,8")
+    saved(app_page)
+    assert api("GET", f"brews/{brew['id']}")["hops"][0]["alpha_pct"] == 6.8

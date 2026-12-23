@@ -69,7 +69,11 @@ class SavingField extends HTMLElement {
   // Only when it differs: writing moves the cursor and clears a half-typed date.
   #write(value) {
     const text = this.format(value);
-    if (this.input.value !== text) this.input.value = text;
+    if (this.input.value === text) return;
+    this.input.value = text;
+    // The user is in the field but hasn't typed yet: typing replaces the new
+    // value, like after Tab, instead of being added to it.
+    if (document.activeElement === this.input) this.input.select?.();
   }
 
   get key() {
