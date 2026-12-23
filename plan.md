@@ -4,22 +4,22 @@ Reihenfolge der Umsetzung von [`specification.md`](specification.md) und [`ui-co
 
 Jeder Schritt kommt als ein oder mehrere Pull Requests nach `main`, endet mit grünen Tests und lässt sich einzeln ansehen. Ein Schritt ist erledigt, wenn sein „Fertig, wenn“ erfüllt ist; er wird dann hier abgehakt.
 
-**Der Code beginnt erst, wenn UI-Konzept, Architektur und dieser Plan freigegeben sind.**
+UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ---
 
 ## 1. Gerüst und erstes Release
 
-- [ ] FastAPI-App mit Einstellungen, Basic Auth, Origin-Prüfung, `/healthz` und leerer Startseite
-- [ ] Datenbank mit Migrationen (noch ohne Fachtabellen), Export-Befehl
-- [ ] Warnung und „Zuletzt gesichert“ aus der Statusdatei von `app-host`
-- [ ] `Dockerfile`, `app-host/app.yaml`, `app-host/compose.yml`
-- [ ] CI, dazu die Prüfung der Pull-Request-Titel (Conventional Commits)
-- [ ] Review durch Claude und automatisches Mergen wie bei `app-host`, mit eigener `REVIEW.md`
-- [ ] release-please: Workflow, Konfiguration und Manifest, erstes Release v0.1.0
-- [ ] Release-Workflow: Der Tag baut das Image und veröffentlicht es auf ghcr.io
+- [x] FastAPI-App mit Einstellungen, Basic Auth, Origin-Prüfung, `/healthz` und leerer Startseite
+- [x] Datenbank mit Migrationen (noch ohne Fachtabellen), Export-Befehl
+- [x] Warnung und „Zuletzt gesichert“ aus der Statusdatei von `app-host`
+- [x] `Dockerfile`, `app-host/app.yaml`, `app-host/compose.yml`
+- [x] CI, dazu die Prüfung der Pull-Request-Titel (Conventional Commits)
+- [x] Review durch Claude und automatisches Mergen wie bei `app-host`, mit eigener `REVIEW.md`
+- [x] release-please: Workflow, Konfiguration und Manifest, erstes Release v0.1.0
+- [x] Release-Workflow: Der Tag baut das Image und veröffentlicht es auf ghcr.io
 - [ ] GitHub-Einstellungen (von Hand): Secrets `RELEASE_PLEASE_TOKEN` und `CLAUDE_CODE_OAUTH_TOKEN`; Auto-Merge erlauben; nur Squash-Merge mit dem Titel des Pull Requests als Commit-Nachricht; Regelsatz für `main` mit den Pflicht-Checks und geschlossenen Diskussionen, ohne Pflicht-Genehmigung
-- [ ] `CLAUDE.md` und `README.md`
+- [x] `CLAUDE.md` und `README.md`
 - [ ] Erster Pull Request mit dem Gerüst von Hand gemergt
 - [ ] Release-Pull-Request für v0.1.0 gemergt, Image auf ghcr.io für `app-host` abrufbar, App auf der VM aufgenommen (von Hand)
 

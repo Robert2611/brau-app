@@ -1,0 +1,42 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+        cache: pip
+        cache-dependency-path: requirements*.txt
+    - name: Install packages
+      run: pip install -r requirements-dev.txt
+    - name: Install Chromium for the browser tests
+      run: python -m playwright install --with-deps chromium
+    - name: Check the description file for app-host
+      run: app-host-validate app-host/app.yaml
+    - name: Run tests
+      run: python -m pytest -q
+
+  image:
+    name: Image test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - name: Build the image
+      run: docker build --build-arg APP_VERSION=v0.0.0 --tag brau-app:test .
+    - name: Start it like app-host does
+      run: ci/test_image.sh brau-app:test v0.0.0

@@ -55,7 +55,7 @@ Felder von `brews`:
 
 Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe/Berlin). Das Datum gehört dazu, damit eine Dauer auch über Mitternacht stimmt.
 
-**Schemaänderungen** laufen beim Start als nummerierte Migrationen (`PRAGMA user_version`), jede in einer eigenen Transaktion. Migrationen löschen keine Daten.
+**Schemaänderungen** laufen beim Start als nummerierte Migrationen (`PRAGMA user_version`), jede in einer eigenen Transaktion. Migrationen löschen keine Daten. Stammt die Datenbank von einer neueren Version der App, startet die App nicht, statt mit einem unbekannten Schema zu schreiben.
 
 ---
 
@@ -119,7 +119,7 @@ Archivieren und Zurückholen ist ein `PATCH` von `archived`.
 # Sicherheit
 
 - Basic Auth für Oberfläche und API. Ein leeres Passwort schaltet sie ab, nur für die lokale Entwicklung; im Betrieb protokolliert die App dann eine Warnung.
-- Ändernde Anfragen mit fremdem `Origin` werden abgelehnt, weil der Browser Basic-Auth-Daten automatisch mitschickt.
+- Ändernde Anfragen mit fremdem oder fehlendem `Origin` werden abgelehnt, weil der Browser Basic-Auth-Daten automatisch mitschickt.
 - Eingaben erscheinen nur als Text, nie als HTML.
 
 ---
@@ -182,7 +182,7 @@ app/
 app-host/               app.yaml, compose.yml
 tests/                  API-, Datenbank- und Browser-Tests
 Dockerfile
-ci/                     Prüfung der Pull-Request-Titel
+ci/                     Prüfung der Pull-Request-Titel, Test des Images
 .github/workflows/      ci.yml, pr-title.yml, claude-review.yml, auto-merge.yml, release-please.yml, release.yml
 .github/REVIEW.md       Regeln für das Review
 release-please-config.json, .release-please-manifest.json
@@ -195,4 +195,4 @@ release-please-config.json, .release-please-manifest.json
 
 - **API und Datenbank** mit pytest, jeder Test mit eigener Datenbank. Besonders geprüft: Kopieren, Namensregel, Rastdauer, Migrationen.
 - **Browser** mit Playwright in drei Größen: PC, Surface Go quer (1200 × 800) und Tablet hochkant (800 × 1280, nur Touch).
-- Die CI prüft `app.yaml` mit `app-host-validate`, baut das Image und wartet auf seinen Health-Check.
+- Die CI prüft `app.yaml` mit `app-host-validate`, baut das Image und startet es wie `app-host` (`ci/test_image.sh`): fremde UID, leerer Datenordner, Health-Check, Anmeldung und Export.
