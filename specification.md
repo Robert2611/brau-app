@@ -309,6 +309,7 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 - Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 13) auf Proxmox, parallel zu anderen Apps (z. B. der Finanzprognose). Die Apps dürfen sich nicht gegenseitig stören (eigener Container, eigene Daten, eigener Port).
 - Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Standard-Port ist **8081** (die Finanzprognose belegt 8080); bei der Installation einstellbar.
+- Releases entstehen mit **release-please** aus den Commit-Nachrichten: Version und Änderungsliste werden automatisch vorbereitet, der Nutzer gibt das Release durch Mergen frei.
 - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io. Auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
 - Die Daten liegen außerhalb des Containers in einem Ordner auf der VM und überstehen Updates.
 

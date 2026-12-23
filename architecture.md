@@ -131,7 +131,21 @@ Archivieren und Zurückholen ist ein `PATCH` von `archived`.
 - Der Container läuft unter der UID von `app-host` und schreibt nur nach `/data`.
 - `python -m app.export` gibt alle Daten als JSON aus. `app-host` legt die Datei neben jede Sicherung.
 - Die Warnung kommt aus dem Paket `app-host-client`. Weil sie nichts zeigt, solange alles in Ordnung ist, steht auf der Startseite zusätzlich klein „Zuletzt gesichert …“ mit Link zu `app-host`.
-- Ein GitHub-Release `vX.Y.Z` startet die Tests, baut das Image mit der Version als Label und veröffentlicht es auf ghcr.io.
+
+---
+
+# Releases
+
+Mit **release-please** von Google, eingerichtet wie bei `app-host`:
+
+1. Jeder Pull Request wird per Squash gemergt. Sein Titel wird der eine Commit auf `main` und muss ein Conventional Commit auf Englisch sein; die CI prüft das.
+2. release-please hält einen Release-Pull-Request offen, mit der nächsten Version und `CHANGELOG.md`. `fix:` erhöht die Patch-Version, `feat:` die Minor-Version, ein `!` (Breaking Change) die Major-Version, vor 1.0 nur die Minor-Version. `docs:`, `ci:`, `chore:` usw. lösen allein kein Release aus.
+3. Der Nutzer mergt diesen Pull Request, wenn er ein Release möchte. Das erzeugt den Tag `vX.Y.Z` und das GitHub-Release.
+4. Der Tag startet `release.yml`: Tests, dann das Image mit der Version als Tag und Label bauen und auf ghcr.io veröffentlichen.
+5. `app-host` findet die neue Version und installiert sie, automatisch oder per Klick.
+
+- Das erste Release ist v0.1.0 (`initial-version`). Der Sprung auf v1.0.0 wird einmalig mit `release-as` in der Konfiguration ausgelöst und der Eintrag danach entfernt.
+- release-please braucht das Secret `RELEASE_PLEASE_TOKEN`: ein fein abgestuftes Token des Nutzers für dieses Repository mit Lese- und Schreibrecht auf „Contents“ und „Pull requests“. Mit dem Standard-Token von GitHub würden weder die CI des Release-Pull-Requests noch der Image-Bau starten.
 
 ---
 
@@ -152,6 +166,9 @@ app/
 app-host/               app.yaml, compose.yml
 tests/                  API-, Datenbank- und Browser-Tests
 Dockerfile
+ci/                     Prüfung der Pull-Request-Titel
+.github/workflows/      ci.yml, pr-title.yml, release-please.yml, release.yml
+release-please-config.json, .release-please-manifest.json
 ```
 
 - Schreibzugriffe laufen nacheinander (eine Sperre im Prozess, `BEGIN IMMEDIATE`). Deshalb nur ein Worker.
