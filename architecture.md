@@ -149,6 +149,22 @@ Mit **release-please** von Google, eingerichtet wie bei `app-host`:
 
 ---
 
+# Review und automatisches Mergen
+
+Derselbe Ablauf wie bei `app-host`; Workflows und Regeln werden von dort übernommen und angepasst.
+
+1. **Branch:** Änderungen kommen über Pull Requests von `claude/*`-Branches, nie direkt auf `main`.
+2. **Review:** Ein unabhängiger Claude (`claude-review.yml`) prüft jeden Push nach `.github/REVIEW.md` und kommentiert mit **Blocking:** oder **Nit:**. Blockierende Funde machen den Check „Claude review“ rot.
+3. **Nachbessern:** Der Agent, der den Pull Request geöffnet hat, behebt oder beantwortet jeden Kommentar und schließt die Diskussion. Nach drei Runden ohne Erfolg bekommt der Pull Request das Label `needs-human`, dann entscheidet der Nutzer.
+4. **Mergen:** `auto-merge.yml` schaltet für `claude/*` das automatische Mergen von GitHub ein. GitHub mergt, sobald alle Pflicht-Checks grün und alle Diskussionen geschlossen sind. Agenten mergen und genehmigen nie selbst.
+
+- Pflicht-Checks für `main`: „Commit messages“, „Python tests“, „Image test“ und „Claude review“. Solange „Python tests“ und „Claude review“ nicht verlangt werden, schaltet `auto-merge.yml` nichts ein.
+- Von Hand gemergt werden: der Release-Pull-Request (ohne Claude-Review), Pull Requests von anderen Branches und solche, die `claude-review.yml` ändern. Letztere kann der Reviewer nicht prüfen, auch nicht den ersten, der ihn einführt.
+- `REVIEW.md` nennt statt der Regeln von `app-host` die der Brau-App: Datenverlust (Migrationen, Speichern, Archivieren), Kopierregeln, Vertrag mit `app-host`, Bedienung ohne Tastatur, deutsche Texte nur in der Oberfläche.
+- Das Review braucht das Secret `CLAUDE_CODE_OAUTH_TOKEN` (aus `claude setup-token`). `auto-merge.yml` nutzt `RELEASE_PLEASE_TOKEN`, damit nach dem Mergen die Workflows auf `main` starten.
+
+---
+
 # Repository
 
 ```
@@ -167,7 +183,8 @@ app-host/               app.yaml, compose.yml
 tests/                  API-, Datenbank- und Browser-Tests
 Dockerfile
 ci/                     Prüfung der Pull-Request-Titel
-.github/workflows/      ci.yml, pr-title.yml, release-please.yml, release.yml
+.github/workflows/      ci.yml, pr-title.yml, claude-review.yml, auto-merge.yml, release-please.yml, release.yml
+.github/REVIEW.md       Regeln für das Review
 release-please-config.json, .release-please-manifest.json
 ```
 
