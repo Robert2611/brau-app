@@ -35,10 +35,10 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 3. Sud planen
 
-- [ ] Tabellen und API für Sude, Malz, Hopfengaben und Rasten, Namensregel
-- [ ] Startseite mit einfacher Liste und „Neuer Sud“
-- [ ] Kopf des Suds mit den vier Bereichen, Bereich „Planen“ vollständig
-- [ ] Neue Sorte direkt aus der Auswahlliste anlegen
+- [x] Tabellen und API für Sude, Malz, Hopfengaben und Rasten, Namensregel
+- [x] Startseite mit einfacher Liste und „Neuer Sud“
+- [x] Kopf des Suds mit den vier Bereichen, Bereich „Planen“ vollständig
+- [x] Neue Sorte direkt aus der Auswahlliste anlegen
 
 **Fertig, wenn:** sich ein kompletter Sud am PC mit der Tastatur planen lässt und nach dem Neuladen alles da ist.
 

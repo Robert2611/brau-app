@@ -3,6 +3,7 @@
 const MESSAGES = {
   name_taken: "Diesen Namen gibt es schon, vielleicht im Archiv.",
   not_found: "Diesen Eintrag gibt es nicht mehr.",
+  unknown_reference: "Diese Sorte gibt es nicht mehr.",
   no_connection: "Keine Verbindung zur App.",
 };
 

@@ -48,9 +48,9 @@ footer a {
   min-height: var(--touch);
   color: var(--accent);
 }
-[hidden] { display: none; }
+[hidden] { display: none !important; }
 
-button, .button, input, select {
+button, .button, input, select, textarea {
   min-height: var(--touch);
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -69,8 +69,9 @@ button, .button {
   white-space: nowrap;
   cursor: pointer;
 }
-:is(button, a, input, select):focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
-input, select { width: 100%; min-width: 0; }
+:is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+input, select, textarea { width: 100%; min-width: 0; }
+textarea { min-height: 130px; padding: 10px 14px; resize: vertical; field-sizing: content; }
 [aria-invalid="true"] { border: 2px solid var(--problem); }
 input:read-only { color: var(--muted); }
 .error { color: var(--problem); font-size: 0.85rem; }
@@ -99,11 +100,11 @@ save-state:is([data-state="failed"], [data-state="invalid"]) {
 }
 .tabs a[aria-current] { border-color: var(--accent); color: var(--text); }
 
-text-field, number-field, choice-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-:is(text-field, number-field, choice-field) > :is(input, select) { flex: 1; }
-:is(text-field, number-field, choice-field) > .error { flex-basis: 100%; }
+text-field, number-field, choice-field, variety-field, date-field, notes-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+:is(text-field, number-field, choice-field, variety-field, date-field, notes-field) > :is(input, select, textarea) { flex: 1; }
+:is(text-field, number-field, choice-field, variety-field, date-field, notes-field) > .error { flex-basis: 100%; }
 number-field input { text-align: right; }
-.unit { min-width: 2.2em; color: var(--muted); }
+.unit { min-width: 2.2em; white-space: nowrap; color: var(--muted); }
 
 #new-form { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 16px 0; }
 #new-name { flex: 1; }
@@ -117,3 +118,47 @@ number-field input { text-align: right; }
 .columns { padding: 0 162px 0 0; color: var(--muted); font-size: 0.85rem; }
 .archived li { align-items: center; color: var(--muted); }
 .toggle { align-self: flex-start; margin: 16px 0 8px; }
+
+.primary { background: var(--accent); color: #fff; }
+
+.brews { margin: 0; padding: 0; list-style: none; }
+.brews a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 56px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.brews .name { flex: 1; min-width: 50%; font-weight: 600; overflow-wrap: anywhere; }
+.brews .day { color: var(--muted); }
+
+h2 { margin: 20px 0 8px; font-size: 1.15rem; }
+header h1 { overflow-wrap: anywhere; }
+.brew-day { color: var(--muted); }
+
+.plan { padding-bottom: 24px; }
+.basics, .fields { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+.basics { padding-top: 16px; }
+.basics .wide { flex: 1; min-width: 260px; }
+.labelled { display: flex; flex-direction: column; gap: 2px; width: 190px; }
+.labelled > span { color: var(--muted); font-size: 0.85rem; }
+.plan .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+@media (max-width: 1000px) { .plan .sides { grid-template-columns: 1fr; } }
+
+.parts { margin: 0; padding: 0; list-style: none; }
+.parts li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 6px 0; }
+.parts .hop { padding-bottom: 14px; }
+.parts :is(variety-field, choice-field) { flex: 1; min-width: 0; }
+.parts .number { align-self: center; flex: 1; }
+.parts number-field, .single number-field { width: 140px; }
+.parts .break { flex-basis: 100%; }
+.single { display: flex; align-items: flex-start; gap: 8px; }
+.single variety-field { flex: 1; min-width: 0; }
+.single > .number { align-self: center; flex: 1; }
+.remove { width: var(--touch); padding: 0; font-size: 1.4rem; }
+.gap { width: var(--touch); }
+.no-duration { width: 140px; }
