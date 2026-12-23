@@ -163,7 +163,7 @@ Die Maische besteht aus dem Einmaischen und beliebig vielen Rasten. Rasten sind 
 - **Jede Rast:** Temperatur und Dauer, jeweils geplant und gemessen
 - **Jodprobe:** in Ordnung ja/nein
 
-Nur hier gibt es getrennte geplante und gemessene Werte, weil sich Temperatur und Dauer am Brautag nicht immer genau einhalten lassen. Alle gemessenen Werte sind optional.
+Nur hier und bei der Abfüllmenge gibt es getrennte geplante und tatsächliche Werte. Bei der Maische ist das nötig, weil sich Temperatur und Dauer am Brautag nicht immer genau einhalten lassen. Alle gemessenen Werte sind optional.
 
 Beginn und Ende einer Rast sowie der Zeitpunkt des Einmaischens können per Knopf als Uhrzeit festgehalten werden. Aus Beginn und Ende berechnet die App die gemessene Dauer. Uhrzeiten und Dauer sind korrigierbar.
 
