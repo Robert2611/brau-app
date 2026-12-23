@@ -18,18 +18,18 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 - [x] Review durch Claude und automatisches Mergen wie bei `app-host`, mit eigener `REVIEW.md`
 - [x] release-please: Workflow, Konfiguration und Manifest, erstes Release v0.1.0
 - [x] Release-Workflow: Der Tag baut das Image und veröffentlicht es auf ghcr.io
-- [ ] GitHub-Einstellungen (von Hand): Secrets `RELEASE_PLEASE_TOKEN` und `CLAUDE_CODE_OAUTH_TOKEN`; Auto-Merge erlauben; nur Squash-Merge mit dem Titel des Pull Requests als Commit-Nachricht; Regelsatz für `main` mit den Pflicht-Checks und geschlossenen Diskussionen, ohne Pflicht-Genehmigung
+- [x] GitHub-Einstellungen (von Hand): Secrets `RELEASE_PLEASE_TOKEN` und `CLAUDE_CODE_OAUTH_TOKEN`; Auto-Merge erlauben; nur Squash-Merge mit dem Titel des Pull Requests als Commit-Nachricht; Regelsatz für `main` mit den Pflicht-Checks und geschlossenen Diskussionen, ohne Pflicht-Genehmigung
 - [x] `CLAUDE.md` und `README.md`
-- [ ] Erster Pull Request mit dem Gerüst von Hand gemergt
-- [ ] Release-Pull-Request für v0.1.0 gemergt, Image auf ghcr.io für `app-host` abrufbar, App auf der VM aufgenommen (von Hand)
+- [x] Erster Pull Request mit dem Gerüst von Hand gemergt
+- [x] Release-Pull-Request für v0.1.0 gemergt, Image auf ghcr.io für `app-host` abrufbar, App auf der VM aufgenommen (von Hand)
 
 **Fertig, wenn:** die leere App auf der VM unter Port 8081 mit Anmeldung läuft, `app-host` sie ohne Fehler sichert und release-please nach der nächsten Änderung von selbst einen neuen Release-Pull-Request öffnet.
 
 ## 2. Stammdaten
 
-- [ ] Tabellen und API für Hopfen, Malz und Hefe
-- [ ] Gemeinsame Feld-Bausteine mit automatischem Speichern und Speicheranzeige
-- [ ] Seite „Stammdaten“: anlegen, bearbeiten, archivieren, zurückholen
+- [x] Tabellen und API für Hopfen, Malz und Hefe
+- [x] Gemeinsame Feld-Bausteine mit automatischem Speichern und Speicheranzeige
+- [x] Seite „Stammdaten“: anlegen, bearbeiten, archivieren, zurückholen
 
 **Fertig, wenn:** sich alle drei Listen am PC und nur per Touch pflegen lassen und Eingaben ohne Speichern-Knopf erhalten bleiben.
 

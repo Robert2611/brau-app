@@ -45,7 +45,13 @@ def screen(request):
 
 
 @pytest.fixture
-def app_page(browser, base_url, screen):
+def page_errors():
+    """Errors in the page. A test that causes some on purpose clears the list."""
+    return []
+
+
+@pytest.fixture
+def app_page(browser, base_url, screen, page_errors):
     """A logged-in page on each screen. Errors in the page fail the test."""
     context = browser.new_context(
         base_url=base_url,
@@ -55,9 +61,8 @@ def app_page(browser, base_url, screen):
         **screen,
     )
     page = context.new_page()
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    page.on("console", lambda message: page_errors.append(message.text) if message.type == "error" else None)
     yield page
     context.close()
-    assert errors == []
+    assert page_errors == []

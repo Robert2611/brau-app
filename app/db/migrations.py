@@ -11,9 +11,26 @@ from pathlib import Path
 
 from .connection import connect, transaction
 
+
+def _master_data(conn: sqlite3.Connection) -> None:
+    for table, detail in (
+        ("hops", "default_alpha_pct REAL"),
+        ("malts", "color_ebc REAL"),
+        ("yeasts", "type TEXT CHECK (type IN ('top', 'bottom'))"),
+    ):
+        conn.execute(
+            f"""CREATE TABLE {table} (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                {detail},
+                archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
+            )"""
+        )
+
+
 # Migration n is MIGRATIONS[n - 1]. Use conn.execute(), not executescript():
 # that would commit in the middle.
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = []
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data]
 
 
 class DatabaseTooNew(RuntimeError):
