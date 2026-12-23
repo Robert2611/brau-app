@@ -1,6 +1,6 @@
 # Brau-App: Anforderungen
 
-Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden. Aufbau und Bedienung der Oberfläche beschreibt [`ui-concept.md`](ui-concept.md).
+Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden. Aufbau und Bedienung der Oberfläche beschreibt [`ui-concept.md`](ui-concept.md), die Technik [`architecture.md`](architecture.md).
 
 ---
 
@@ -72,6 +72,7 @@ Nicht als Messergebnis übernommen werden:
 - Uhrzeiten
 - Gärbeginn, Gärtemperatur und Abfülldatum
 - tatsächliche Abfüllmenge
+- Notizen
 - Status
 - Brautag des ursprünglichen Suds
 
@@ -102,7 +103,7 @@ Die Alphasäure einer konkreten Hopfengabe wird direkt im jeweiligen Sud gespeic
 - Name
 - optional Typ (ober-/untergärig)
 
-Die Stammdaten können gepflegt werden.
+Die Stammdaten können gepflegt werden. Nicht mehr benötigte Einträge werden archiviert statt gelöscht: Sie fehlen dann in den Auswahllisten, bleiben in bestehenden Suden aber sichtbar.
 
 Bereits erfasste Sude können die Stammdaten direkt referenzieren. Die Stammdaten ändern sich grundsätzlich nicht; insbesondere die Alphasäure wird nicht dauerhaft an der Hopfensorte geändert, sondern pro Hopfengabe angegeben.
 
@@ -254,17 +255,19 @@ markiert werden.
 
 Der Status ist rein informativ. Auch ein abgeschlossener Sud bleibt vollständig bearbeitbar.
 
-Ein Sud kann jederzeit zwischengespeichert werden, unabhängig vom Status.
+Jede Eingabe wird automatisch gespeichert, unabhängig vom Status. Einen Speichern-Knopf gibt es nicht.
+
+Sude werden nicht gelöscht, sondern archiviert, und können zurückgeholt werden.
 
 Der Brautag ist beim Anlegen leer und kann jederzeit gesetzt oder geändert werden. Er ist ein Datum ohne Uhrzeit.
 
-Name und Brautag bilden die eindeutige fachliche Identifikation eines Suds.
+Name und Brautag bilden die eindeutige fachliche Identifikation eines Suds. Gibt es die Kombination schon, hängt die App automatisch „(2)“, „(3)“ usw. an den Namen an. Das gilt auch für Sude ohne Brautag.
 
 ---
 
-# 11. Archiv / Historie
+# 11. Übersicht / Historie
 
-Das Archiv enthält alle vorhandenen Sude.
+Die Übersicht enthält alle Sude, getrennt nach offen und abgeschlossen. Archivierte Sude sind ausgeblendet und lassen sich über den Filter anzeigen.
 
 Für jeden Sud werden mindestens angezeigt:
 
@@ -359,9 +362,9 @@ Einzelheiten: [`ui-concept.md`](ui-concept.md)
 - Hopfen: zuletzt im aktuellen Sud verwendete Sorten oben
 - Messwerte direkt am jeweiligen Messpunkt
 - Uhrzeiten per Knopfdruck
-- jederzeitiges Zwischenspeichern
+- automatisches Speichern nach jeder Eingabe
 - auch abgeschlossene Sude vollständig bearbeitbar
-- Archiv mit Liste und Detailansicht
+- Übersicht mit Liste und Detailansicht
 
 ---
 

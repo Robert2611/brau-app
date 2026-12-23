@@ -36,27 +36,35 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ```text
 ┌─────────────────────────────────────────────────┐
 │ Sude               [ Stammdaten ] [ + NEUER SUD ]│
+│ [ Suche...                 ]       [ Filter ]   │
 │ Offen                                           │
 │   Helles          Brautag 09.01.   [ Kopieren ] │
 │   Pale Ale        noch kein Brautag [ Kopieren ]│
-│ Archiv            [ Suche...     ] [ Filter ]   │
+│ Abgeschlossen                                   │
 │   Weizen          14.11.2026       [ Kopieren ] │
 │   Helles          03.10.2026       [ Kopieren ] │
+│ Zuletzt gesichert: heute 12:41                  │
 └─────────────────────────────────────────────────┘
 ```
 
-- Oben stehen die offenen Sude, darunter das Archiv.
-- Suche und Filter finden alle Sude, auch die offenen.
+- Oben stehen die offenen Sude, darunter die abgeschlossenen.
+- Die Suche gilt für beide Listen. Über den Filter lassen sich auch archivierte Sude anzeigen und zurückholen.
+- Unten steht, wann zuletzt gesichert wurde. Probleme mit Sicherung oder `app-host` erscheinen oben als Warnung.
 
 # Kopf eines Suds
 
 ```text
 ┌─────────────────────────────────────────────────┐
 │ ‹ Sude   Helles    Brautag 09.01.   [ offen ▾ ] │
+│ gespeichert          [ Kopieren ] [ Archivieren ]│
 ├──────────┬──────────┬──────────┬────────────────┤
 │ PLANEN   │ Maischen │ Kochen   │ Gärung/Abf.    │
 └──────────┴──────────┴──────────┴────────────────┘
 ```
+
+- Jede Eingabe wird automatisch gespeichert; einen Speichern-Knopf gibt es nicht. Links steht, ob alles gespeichert ist. Klappt es nicht, erscheint deutlich „nicht gespeichert“.
+- Sude werden archiviert statt gelöscht.
+- Gibt es Name und Brautag schon, hängt die App „(2)“ an den Namen an.
 
 # Planen
 
@@ -80,6 +88,8 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 - Zwei Spalten; auf schmalen Bildschirmen rutschen sie untereinander.
 - Der Brautag darf leer bleiben.
+- Fehlt eine Sorte, lässt sie sich direkt aus der Auswahlliste neu anlegen.
+- Einzelne Zeilen (Malz, Hopfen, Rast) lassen sich nach Rückfrage entfernen.
 - Zum Bestellen reicht diese Ansicht. Eine eigene Einkaufsliste gibt es nicht.
 
 # Maischen
@@ -139,15 +149,4 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 # Stammdaten
 
-Drei einfache Listen für Hopfen, Malz und Hefe mit Anlegen und Bearbeiten.
-
----
-
-# Noch offen
-
-Wird zusammen mit der Architektur entschieden:
-
-- **Speichern:** automatisch nach jeder Eingabe oder per Knopf
-- **Gleicher Name:** was passiert, wenn es Name und Brautag schon gibt, und was bei Suden ohne Brautag gilt
-- **Löschen** von Suden und Stammdaten
-- **Notizen beim Kopieren:** übernehmen oder leer lassen
+Drei einfache Listen für Hopfen, Malz und Hefe mit Anlegen, Bearbeiten und Archivieren. Archivierte Einträge fehlen in den Auswahllisten und lassen sich zurückholen.
