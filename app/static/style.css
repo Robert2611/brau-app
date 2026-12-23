@@ -1,0 +1,39 @@
+:root {
+  --text: #2b2118;
+  --muted: #6d5f50;
+  --background: #faf7f2;
+  --accent: #8a5a12;
+  --touch: 48px; /* smallest size of anything to tap */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 1200px;
+  min-height: 100dvh;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--text);
+  font: 18px/1.4 system-ui, sans-serif;
+}
+
+header { padding: 12px 0; }
+h1 { margin: 0; font-size: 1.6rem; }
+main { flex: 1; }
+.empty { color: var(--muted); }
+
+footer {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--accent);
+}
+[hidden] { display: none; }

@@ -1,0 +1,20 @@
+# Description file for app-host. The image carries it as /app-host/app.yaml; app-host reads it
+# when the app is added or updated. Format: app.schema.json in app-host-client.
+format_version: 1
+name: brau-app
+title: Brau-App
+image: ghcr.io/robert2611/brau-app
+default_port: 8081
+database: brau.sqlite3
+health_check:
+  path: /healthz
+  timeout: 60s
+export_command: ["python", "-m", "app.export"]
+settings:
+  - name: BASIC_AUTH_USER
+    label: Benutzername
+  - name: BASIC_AUTH_PASSWORD
+    label: Passwort
+    secret: true
+backup:
+  schedule: on_change

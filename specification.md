@@ -1,6 +1,6 @@
 # Brau-App: Anforderungen
 
-Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
+Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden. Aufbau und Bedienung der Oberfläche beschreibt [`ui-concept.md`](ui-concept.md), die Technik [`architecture.md`](architecture.md).
 
 ---
 
@@ -12,6 +12,7 @@ Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden.
 - Zugang mit Benutzername und Passwort (HTTP Basic Auth), wie bei der Finanzprognose
 - **Sprache:** Code, Kommentare, Datei-, Feld- und Befehlsnamen sind englisch. Nur die Oberfläche (Texte, die der Nutzer sieht) ist deutsch.
 - Fokus: möglichst schnelle Dateneingabe am Brautag
+- Ein Sud wird schon vor dem Brautag geplant und angelegt, damit die Zutaten bestellt werden können
 - Online-Betrieb vorausgesetzt, keine Offline-Funktion nötig
 - Die zentrale fachliche Einheit ist ein **Sud**
 - Die App verwaltet keine getrennten Rezepte
@@ -33,13 +34,14 @@ Ein neuer Sud kann leer angelegt werden.
 Ein Sud enthält:
 
 - Name/Bezeichnung des Suds
-- Brautag
+- Brautag (darf leer bleiben, solange er nicht feststeht)
 - geplante bzw. gewünschte Abfüllmenge
 - Schüttung
 - Hopfengaben
 - Hefe
 - Wasser
-- Maischerasten
+- Einmaischtemperatur und Maischerasten
+- Gesamtkochdauer
 - optionale Notizen
 
 ### Sud aus bestehendem Sud kopieren
@@ -59,18 +61,24 @@ Kopiert werden insbesondere:
   - Alphasäure
 - Hefe und Menge
 - Wassermengen
-- Maischerasten mit Temperatur und Zeit
+- geplante Einmaischtemperatur und Maischerasten mit geplanter Temperatur und Dauer
+- Gesamtkochdauer
+- Zucker pro Flasche und Flaschengröße
 
 Nicht als Messergebnis übernommen werden:
 
 - Würzemessungen
+- gemessene Temperaturen und Dauern der Maische, Jodprobe
+- Uhrzeiten
+- Gärbeginn, Gärtemperatur und Abfülldatum
 - tatsächliche Abfüllmenge
+- Notizen
 - Status
 - Brautag des ursprünglichen Suds
 
 Der neue Sud ist nach dem Kopieren vollständig unabhängig vom ursprünglichen Sud.
 
-Der Name wird zunächst übernommen. Der Brautag wird automatisch auf das aktuelle Datum gesetzt und kann geändert werden.
+Der Name wird zunächst übernommen. Der Brautag bleibt leer, bis er eingetragen wird.
 
 ---
 
@@ -95,7 +103,7 @@ Die Alphasäure einer konkreten Hopfengabe wird direkt im jeweiligen Sud gespeic
 - Name
 - optional Typ (ober-/untergärig)
 
-Die Stammdaten können gepflegt werden.
+Die Stammdaten können gepflegt werden. Nicht mehr benötigte Einträge werden archiviert statt gelöscht: Sie fehlen dann in den Auswahllisten, bleiben in bestehenden Suden aber sichtbar.
 
 Bereits erfasste Sude können die Stammdaten direkt referenzieren. Die Stammdaten ändern sich grundsätzlich nicht; insbesondere die Alphasäure wird nicht dauerhaft an der Hopfensorte geändert, sondern pro Hopfengabe angegeben.
 
@@ -149,14 +157,15 @@ Das Mischen mehrerer Hefesorten wird nicht unterstützt.
 
 ## 6. Maische
 
-Die Maische besteht aus beliebig vielen Rasten.
+Die Maische besteht aus dem Einmaischen und beliebig vielen Rasten. Rasten sind durchnummeriert und haben keine Namen.
 
-Jede Rast enthält:
+- **Einmaischen:** Temperatur geplant und gemessen
+- **Jede Rast:** Temperatur und Dauer, jeweils geplant und gemessen
+- **Jodprobe:** in Ordnung ja/nein
 
-- Temperatur
-- Zeit
+Nur hier und bei der Abfüllmenge gibt es getrennte geplante und tatsächliche Werte. Bei der Maische ist das nötig, weil sich Temperatur und Dauer am Brautag nicht immer genau einhalten lassen. Alle gemessenen Werte sind optional.
 
-Es wird nicht zwischen geplanter und tatsächlicher Rast unterschieden. Die gespeicherten Werte beschreiben den tatsächlich gebrauten Sud.
+Beginn und Ende einer Rast sowie der Zeitpunkt des Einmaischens können per Knopf als Uhrzeit festgehalten werden. Aus Beginn und Ende berechnet die App die gemessene Dauer. Uhrzeiten und Dauer sind korrigierbar.
 
 ---
 
@@ -178,6 +187,8 @@ Wasser-pH und Mineral-/Salzwerte gehören nicht zum MVP.
 ## 8. Messwerte und Braudokumentation
 
 Messwerte werden direkt am Sud gespeichert.
+
+Außerdem werden die Gesamtkochdauer in Minuten und optional der Kochbeginn als Uhrzeit (per Knopf) erfasst.
 
 Es gibt drei definierte Messpunkte:
 
@@ -215,7 +226,9 @@ Die Messwerte nach der Gärung werden unter anderem für eine spätere Berechnun
 
 ---
 
-## 9. Abfüllung
+## 9. Gärung und Abfüllung
+
+Optional werden Gärbeginn (Datum), Gärtemperatur in °C und Abfülldatum erfasst.
 
 Ein Sud enthält eine Abfüllmenge.
 
@@ -225,11 +238,13 @@ Zusätzlich kann die **tatsächlich abgefüllte Menge in Litern** erfasst werden
 
 Die tatsächliche Abfüllmenge ist optional und kann auch erst später eingetragen werden.
 
+Der Zucker für die Nachgärung wird direkt in die Flasche gegeben und optional in **Gramm pro Flasche** erfasst, zusammen mit der Flaschengröße in Litern (Vorgabe 0,5 l). Speise (Würzezugabe) wird nicht erfasst.
+
 ---
 
 ## 10. Notizen und Abschluss
 
-Pro Sud können freie Notizen erfasst werden.
+Pro Sud können freie Notizen erfasst werden: ein einziges Textfeld, auch für Verkostung und Verbesserungen.
 
 Ein Sud kann als:
 
@@ -240,19 +255,19 @@ markiert werden.
 
 Der Status ist rein informativ. Auch ein abgeschlossener Sud bleibt vollständig bearbeitbar.
 
-Ein Sud kann jederzeit zwischengespeichert werden, unabhängig vom Status.
+Jede Eingabe wird automatisch gespeichert, unabhängig vom Status. Einen Speichern-Knopf gibt es nicht.
 
-Der Brautag wird beim Anlegen automatisch auf das aktuelle Datum gesetzt und kann geändert werden.
+Sude werden nicht gelöscht, sondern archiviert, und können zurückgeholt werden.
 
-Eine Uhrzeit wird nicht gespeichert.
+Der Brautag ist beim Anlegen leer und kann jederzeit gesetzt oder geändert werden. Er ist ein Datum ohne Uhrzeit.
 
-Name und Brautag bilden die eindeutige fachliche Identifikation eines Suds.
+Name und Brautag bilden die eindeutige fachliche Identifikation eines Suds. Gibt es die Kombination schon, hängt die App automatisch „(2)“, „(3)“ usw. an den Namen an. Das gilt auch für Sude ohne Brautag.
 
 ---
 
-# 11. Archiv / Historie
+# 11. Übersicht / Historie
 
-Das Archiv enthält alle vorhandenen Sude.
+Die Übersicht enthält alle Sude, getrennt nach offen und abgeschlossen. Archivierte Sude sind ausgeblendet und lassen sich über den Filter anzeigen.
 
 Für jeden Sud werden mindestens angezeigt:
 
@@ -294,6 +309,7 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 - Die App läuft als **Docker-Container** in einer **Debian-VM** (Debian 13) auf Proxmox, parallel zu anderen Apps (z. B. der Finanzprognose). Die Apps dürfen sich nicht gegenseitig stören (eigener Container, eigene Daten, eigener Port).
 - Kein Reverse-Proxy: Die App wird direkt über IP und Port der VM aufgerufen. Standard-Port ist **8081** (die Finanzprognose belegt 8080); bei der Installation einstellbar.
+- Releases entstehen mit **release-please** aus den Commit-Nachrichten: Version und Änderungsliste werden automatisch vorbereitet, der Nutzer gibt das Release durch Mergen frei.
 - Jedes GitHub-Release baut ein Docker-Image und veröffentlicht es auf ghcr.io. Auf der VM wird nichts gebaut und es liegt dort kein Quellcode.
 - Die Daten liegen außerhalb des Containers in einem Ordner auf der VM und überstehen Updates.
 
@@ -334,18 +350,22 @@ Die Einzelheiten gehören in die Spezifikation von `app-host`. Für die Brau-App
 
 ---
 
-# UX-Leitplanken Brautag
+# UX-Leitplanken
 
-- Tablet-first
+Einzelheiten: [`ui-concept.md`](ui-concept.md)
+
+- eine gemeinsame Oberfläche: Planen meist am PC, Brautag am Surface Go, alles auf beiden bedienbar
+- vollständig ohne Tastatur bedienbar, damit später auch ein Android-Tablet genügt
 - große Buttons
 - wenige Pflichtfelder
 - schnelle Eingabe
 - bestehende Werte beim Kopieren vorausgefüllt
 - Hopfen: zuletzt im aktuellen Sud verwendete Sorten oben
 - Messwerte direkt am jeweiligen Messpunkt
-- jederzeitiges Zwischenspeichern
+- Uhrzeiten per Knopfdruck
+- automatisches Speichern nach jeder Eingabe
 - auch abgeschlossene Sude vollständig bearbeitbar
-- Archiv mit Liste und Detailansicht
+- Übersicht mit Liste und Detailansicht
 
 ---
 

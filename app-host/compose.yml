@@ -1,0 +1,17 @@
+# Compose file for app-host. The image carries it as /app-host/compose.yml.
+# app-host sets the APP_* variables, the others come from the settings in app.yaml.
+services:
+  app:
+    image: ${APP_IMAGE}
+    user: ${APP_USER}
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT}:8000"
+    environment:
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER}
+      BASIC_AUTH_PASSWORD: ${BASIC_AUTH_PASSWORD}
+      DB_PATH: /data/brau.sqlite3
+      APP_HOST_STATUS_DIR: /app-host-status
+    volumes:
+      - ${APP_DATA_DIR}:/data
+      - ${APP_STATUS_DIR}:/app-host-status:ro
