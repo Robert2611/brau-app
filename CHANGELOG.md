@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/Robert2611/brau-app/compare/v0.1.0...v0.2.0) (2026-12-23)
+
+
+### Neue Funktionen
+
+* master data for hops, malts and yeasts with automatic saving ([#4](https://github.com/Robert2611/brau-app/issues/4)) ([09fe76d](https://github.com/Robert2611/brau-app/commit/09fe76db509c1052ca842547a3e45c6203c0dde8))
+
 ## 0.1.0 (2026-12-23)
 
 
