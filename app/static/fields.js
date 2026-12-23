@@ -3,9 +3,13 @@
 //   <text-field label="Name" .path=${"api/hops/1"} field="name" .value=${row.name} required></text-field>
 //   <number-field label="Alphasäure" unit="%" max="100" …></number-field>
 //   <choice-field label="Typ" .choices=${[["top", "obergärig"]]} …></choice-field>
+//   <variety-field label="Hopfensorte" kind="hops" .choices=${[[1, "Perle"]]} …></variety-field>
+//   <date-field label="Brautag" …></date-field>
+//   <notes-field label="Notizen" …></notes-field>
 //
 // A saved field sends "saved" with the answer of the backend (event.detail).
 
+import { request } from "./api.js";
 import { message } from "./messages.js";
 import { saver } from "./saver.js";
 
@@ -13,6 +17,7 @@ let count = 0;
 
 class SavingField extends HTMLElement {
   path = "";
+  #filled = false; // whether a value was ever set
   #value = null; // what the backend has or is about to get
   #saved = null; // what the backend has
   #error;
@@ -22,7 +27,7 @@ class SavingField extends HTMLElement {
     if (this.input) return;
     this.input = this.createInput();
     this.input.setAttribute("aria-label", this.getAttribute("label"));
-    this.input.addEventListener("change", () => this.#commit());
+    this.input.addEventListener(this.saveOn, () => this.commit());
     this.#error = document.createElement("span");
     this.#error.className = "error";
     this.#error.id = `field-error-${(count += 1)}`;
@@ -37,32 +42,55 @@ class SavingField extends HTMLElement {
     this.input.value = this.format(this.#value);
   }
 
+  // The event that saves the field.
+  get saveOn() {
+    return "change";
+  }
+
   get value() {
     return this.#value;
   }
 
   // Setting the value from outside never overwrites input that isn't saved.
   set value(value) {
-    if (this.unsaved) return;
+    if (this.#filled) {
+      // the backend is about to get a newer value
+      if (saver.has(this.key)) return;
+      if (this.unsaved) {
+        this.#value = this.#saved = value;
+        return;
+      }
+    }
+    this.#filled = true;
     this.#value = this.#saved = value;
-    if (this.input) this.input.value = this.format(value);
+    if (this.input) this.#write(value);
   }
 
-  get #key() {
+  // Only when it differs: writing moves the cursor and clears a half-typed date.
+  #write(value) {
+    const text = this.format(value);
+    if (this.input.value === text) return;
+    this.input.value = text;
+    // The user is in the field but hasn't typed yet: typing replaces the new
+    // value, like after Tab, instead of being added to it.
+    if (document.activeElement === this.input) this.input.select?.();
+  }
+
+  get key() {
     return `${this.path}#${this.getAttribute("field")}`;
   }
 
   get unsaved() {
-    return Boolean(this.input) && (this.input.value !== this.format(this.#value) || saver.has(this.#key));
+    return Boolean(this.input) && (this.input.value !== this.format(this.#value) || saver.has(this.key));
   }
 
-  #commit() {
-    const key = this.#key;
+  commit() {
+    const key = this.key;
     const { value, error } = this.parse(this.input.value);
-    this.#showError(error);
+    this.showError(error);
     saver.setInvalid(key, Boolean(error));
     if (error) return;
-    this.input.value = this.format(value);
+    this.#write(value);
     if (value === this.#value) return;
     this.#value = value;
     saver.save({
@@ -80,13 +108,18 @@ class SavingField extends HTMLElement {
         if (this.#value !== value) return;
         // the input stays, but entering it again sends it again
         this.#value = this.#saved;
-        this.#showError(message(problem));
+        if (!this.isConnected) {
+          // the page is gone; a removed entry needs no value any more
+          if (problem.code !== "not_found") alert(`Nicht gespeichert: ${this.getAttribute("label")}. ${message(problem)}`);
+          return;
+        }
+        this.showError(message(problem));
         saver.setInvalid(key, true);
       },
     });
   }
 
-  #showError(text = "") {
+  showError(text = "") {
     this.#error.textContent = text;
     this.input.setAttribute("aria-invalid", String(Boolean(text)));
     if (text) this.input.setAttribute("aria-describedby", this.#error.id);
@@ -95,7 +128,7 @@ class SavingField extends HTMLElement {
 
   disconnectedCallback() {
     // the input is gone, so nobody can correct it any more
-    if (!this.isConnected) saver.setInvalid(this.#key, false);
+    if (!this.isConnected) saver.setInvalid(this.key, false);
   }
 }
 
@@ -154,12 +187,221 @@ class NumberField extends SavingField {
 }
 
 class ChoiceField extends SavingField {
-  choices = []; // [value, text]
+  #choices = []; // [value, text]
+
+  get choices() {
+    return this.#choices;
+  }
+
+  set choices(choices) {
+    if (JSON.stringify(choices) === JSON.stringify(this.#choices)) return;
+    this.#choices = choices;
+    if (!this.input) return;
+    const chosen = this.input.value;
+    this.#fill(this.input);
+    this.input.value = chosen;
+  }
+
+  // Choices besides the values: nothing chosen, unless the field is required.
+  get before() {
+    return this.hasAttribute("required") ? [] : [["", "–"]];
+  }
+
+  get after() {
+    return [];
+  }
+
+  #fill(select) {
+    select.replaceChildren(...[...this.before, ...this.#choices, ...this.after].map(([value, text]) => new Option(text, value)));
+  }
 
   createInput() {
     const select = document.createElement("select");
-    for (const [value, text] of [["", "–"], ...this.choices]) select.add(new Option(text, value));
+    this.#fill(select);
     return select;
+  }
+
+  format(value) {
+    return String(value ?? "");
+  }
+
+  parse(text) {
+    return { value: this.#choices.find(([value]) => String(value) === text)?.[0] ?? null };
+  }
+}
+
+const NEW = "new";
+
+// A choice from the master data (kind: hops, malts or yeasts). A missing entry is
+// created here: the last choice turns the list into a field for its name.
+// Sends "created" with the new entry.
+class VarietyField extends ChoiceField {
+  #newName;
+
+  connectedCallback() {
+    super.connectedCallback();
+    if (this.#newName) return;
+    this.#newName = document.createElement("input");
+    this.#newName.type = "text";
+    this.#newName.maxLength = 100;
+    this.#newName.autocomplete = "off";
+    this.#newName.placeholder = "Name der neuen Sorte";
+    this.#newName.setAttribute("aria-label", `Neue ${this.getAttribute("label")}`);
+    this.#newName.hidden = true;
+    this.#newName.addEventListener("change", () => this.#create());
+    this.#newName.addEventListener("blur", () => {
+      if (this.#newName.value.trim() === "") this.#closeNew();
+    });
+    this.#newName.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || this.#newName.readOnly) return;
+      this.#newName.value = "";
+      this.input.hidden = false;
+      this.input.focus(); // the blur closes the field
+    });
+    this.input.after(this.#newName);
+  }
+
+  get after() {
+    return [[NEW, "+ Neue Sorte …"]];
+  }
+
+  get before() {
+    return [["", `${this.getAttribute("label")} wählen`]];
+  }
+
+  get unsaved() {
+    return super.unsaved || Boolean(this.#newName?.value.trim());
+  }
+
+  get #newKey() {
+    return `${this.key}#new`;
+  }
+
+  commit() {
+    if (this.input.value !== NEW) {
+      super.commit();
+      return;
+    }
+    this.input.value = this.format(this.value);
+    this.#newName.hidden = false;
+    this.#newName.focus();
+    this.input.hidden = true;
+  }
+
+  #closeNew() {
+    this.#newName.value = "";
+    this.#newName.readOnly = false;
+    this.#newName.hidden = true;
+    this.input.hidden = false;
+    this.#setNewError("");
+  }
+
+  #setNewError(text) {
+    this.showError(text);
+    this.#newName.setAttribute("aria-invalid", String(Boolean(text)));
+    if (this.isConnected || !text) saver.setInvalid(this.#newKey, Boolean(text));
+    else alert(`Nicht angelegt: ${this.#newName.value}. ${text}`);
+  }
+
+  #create() {
+    const name = this.#newName.value.trim();
+    if (name === "" || this.#newName.readOnly) return;
+    this.#newName.readOnly = true; // keeps the name visible until it is saved
+    this.#setNewError("");
+    const path = `api/${this.getAttribute("kind")}`;
+    saver.save({
+      key: `${this.#newKey}-${saver.changes}`, // never replaces another new entry
+      method: "POST",
+      path,
+      body: { name },
+      onDone: (row) => this.#choose(row),
+      onError: async (error) => {
+        // perhaps it exists because only the answer to the first try got lost
+        const rows = error.code === "name_taken" ? await request("GET", path).catch(() => []) : [];
+        const same = rows.find((row) => !row.archived && row.name.toLowerCase() === name.toLowerCase());
+        if (same) {
+          this.#choose(same);
+          return;
+        }
+        this.#newName.readOnly = false;
+        this.#setNewError(message(error));
+      },
+    });
+  }
+
+  // Also when the page is gone by now: the entry was created to be used here.
+  #choose(row) {
+    if (!this.choices.some(([value]) => value === row.id)) this.choices = [...this.choices, [row.id, row.name]];
+    const stayed = document.activeElement === this.#newName;
+    this.input.hidden = false;
+    if (stayed) this.input.focus();
+    this.#closeNew();
+    this.input.value = this.format(row.id);
+    super.commit();
+    this.dispatchEvent(new CustomEvent("created", { detail: { kind: this.getAttribute("kind"), row }, bubbles: true }));
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (!this.isConnected) saver.setInvalid(this.#newKey, false);
+  }
+}
+
+// "2027-01-09" as "09.01.2027"
+export function formatDate(day) {
+  return day.split("-").reverse().join(".");
+}
+
+class DateField extends SavingField {
+  createInput() {
+    const input = document.createElement("input");
+    input.type = "date";
+    input.min = "2000-01-01";
+    input.max = "2999-12-31";
+    return input;
+  }
+
+  // While a date is typed, "change" comes with other valid dates on the way.
+  get saveOn() {
+    return "blur";
+  }
+
+  get unsaved() {
+    return super.unsaved || Boolean(this.input?.validity.badInput);
+  }
+
+  format(value) {
+    return value ?? "";
+  }
+
+  parse(text) {
+    const { badInput, rangeUnderflow, rangeOverflow } = this.input.validity;
+    if (badInput) return { error: "Bitte ein vollständiges Datum eingeben." };
+    if (rangeUnderflow || rangeOverflow) return { error: "Bitte das Jahr prüfen." };
+    return { value: text === "" ? null : text };
+  }
+}
+
+const NOTES_PAUSE_MS = 1000;
+
+// A long text. It is also saved when typing pauses.
+class NotesField extends SavingField {
+  #timer;
+
+  createInput() {
+    const input = document.createElement("textarea");
+    input.maxLength = 20000;
+    input.rows = 4;
+    input.addEventListener("input", () => {
+      clearTimeout(this.#timer);
+      this.#timer = setTimeout(() => this.commit(), NOTES_PAUSE_MS);
+    });
+    return input;
+  }
+
+  commit() {
+    clearTimeout(this.#timer);
+    super.commit();
   }
 
   format(value) {
@@ -174,10 +416,13 @@ class ChoiceField extends SavingField {
 customElements.define("text-field", TextField);
 customElements.define("number-field", NumberField);
 customElements.define("choice-field", ChoiceField);
+customElements.define("variety-field", VarietyField);
+customElements.define("date-field", DateField);
+customElements.define("notes-field", NotesField);
 
 // Whether any field on the page holds input that isn't saved.
 export function anyUnsaved() {
-  return [...document.querySelectorAll("text-field, number-field, choice-field")].some((field) => field.unsaved);
+  return [...document.querySelectorAll("main *")].some((element) => element instanceof SavingField && element.unsaved);
 }
 
 // Keeps the field in use visible when the on-screen keyboard opens.

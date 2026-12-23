@@ -1,7 +1,7 @@
 // The page "Stammdaten": one list each for hops, malts and yeasts.
 
-import { request } from "./api.js";
-import { anyUnsaved, formatNumber } from "./fields.js";
+import { formatNumber } from "./fields.js";
+import { keepFresh } from "./fresh_data.js";
 import { message } from "./messages.js";
 import "./save_state.js";
 import { saver } from "./saver.js";
@@ -41,7 +41,6 @@ export const MASTER_DATA_KINDS = Object.keys(KINDS);
 export function showMasterDataPage(root, name) {
   const kind = KINDS[name];
   const key = `api/${name}#new`;
-  let stale = false; // loaded while changes were on their way
   let rows = null; // null until loaded
   let loadError = null;
   let addError = null;
@@ -55,23 +54,18 @@ export function showMasterDataPage(root, name) {
     draw();
   };
 
-  async function load() {
-    const changes = saver.changes;
-    let loaded;
-    try {
-      loaded = await request("GET", `api/${name}`);
-    } catch (error) {
+  const data = keepFresh(
+    (get) => get(`api/${name}`),
+    (loaded) => {
+      rows = loaded.sort((a, b) => a.name.localeCompare(b.name, "de"));
+      loadError = null;
+      draw();
+    },
+    (error) => {
       loadError = error;
       draw();
-      return;
-    }
-    // changes since then are newer than what was loaded
-    stale = changes !== saver.changes || saver.state !== "saved" || anyUnsaved();
-    if (stale && rows !== null) return;
-    rows = loaded.sort((a, b) => a.name.localeCompare(b.name, "de"));
-    loadError = null;
-    draw();
-  }
+    },
+  );
 
   // Leaving the field for the new name creates the entry, like leaving any
   // other field saves it. The button and Enter only do it sooner.
@@ -103,7 +97,7 @@ export function showMasterDataPage(root, name) {
         input.readOnly = false;
         setAddError(message(error));
         // perhaps it was created, and only the answer got lost
-        load();
+        data.load();
       },
     });
   }
@@ -122,7 +116,7 @@ export function showMasterDataPage(root, name) {
       path,
       body: { archived },
       onDone: (saved) => active && replaceRow(saved),
-      onError: () => active && load(),
+      onError: () => active && data.load(),
     });
   }
 
@@ -144,7 +138,7 @@ export function showMasterDataPage(root, name) {
 
   function listTemplate() {
     if (loadError && rows === null) {
-      return html`<p class="error" role="alert">${message(loadError)}</p><button @click=${load}>Erneut versuchen</button>`;
+      return html`<p class="error" role="alert">${message(loadError)}</p><button @click=${data.load}>Erneut versuchen</button>`;
     }
     if (rows === null) return html`<p class="empty">Lädt …</p>`;
     const current = rows.filter((row) => !row.archived);
@@ -189,22 +183,10 @@ export function showMasterDataPage(root, name) {
     );
   }
 
-  function onVisible() {
-    if (document.visibilityState === "visible") load();
-  }
-
-  function onSaved() {
-    if (stale && saver.state === "saved" && !anyUnsaved()) load();
-  }
-
-  document.addEventListener("visibilitychange", onVisible);
-  saver.addEventListener("change", onSaved);
   draw();
-  load();
   return () => {
     active = false;
     saver.setInvalid(key, false);
-    document.removeEventListener("visibilitychange", onVisible);
-    saver.removeEventListener("change", onSaved);
+    data.end();
   };
 }

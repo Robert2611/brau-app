@@ -87,8 +87,10 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ```
 
 - Zwei Spalten; auf schmalen Bildschirmen rutschen sie untereinander.
+- Ein neuer Sud heißt „Neuer Sud“; der Name ist gleich markiert und wird beim Tippen ersetzt.
 - Der Brautag darf leer bleiben.
-- Fehlt eine Sorte, lässt sie sich direkt aus der Auswahlliste neu anlegen.
+- Fehlt eine Sorte, lässt sie sich direkt aus der Auswahlliste neu anlegen: Der letzte Eintrag „+ Neue Sorte …“ macht aus der Liste ein Namensfeld. Beim Verlassen entsteht die Sorte und ist gleich ausgewählt; ohne Namen kommt die Liste zurück. Gibt es den Namen schon, wird diese Sorte ausgewählt.
+- Die Auswahl einer Hopfensorte trägt deren Alphasäure aus den Stammdaten ein. Danach gilt der Wert nur für diese Hopfengabe und lässt sich ändern.
 - Einzelne Zeilen (Malz, Hopfen, Rast) lassen sich nach Rückfrage entfernen.
 - Zum Bestellen reicht diese Ansicht. Eine eigene Einkaufsliste gibt es nicht.
 

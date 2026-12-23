@@ -80,6 +80,11 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Archivierte Stammdaten fehlen in den Auswahllisten, bleiben aber in bestehenden Suden sichtbar.
 - Einzelne Zeilen innerhalb eines Suds (Malz, Hopfengabe, Rast) werden nach Rückfrage wirklich entfernt.
 
+## Alphasäure einer Hopfengabe
+
+- Wechselt die Hopfensorte, setzt das Backend `alpha_pct` auf den Vorgabewert der neuen Sorte. Hat sie keinen, wird der Wert der vorherigen Sorte geleert; ein Wert, der vor der ersten Auswahl eingetragen wurde, bleibt stehen.
+- Spätere Änderungen an den Stammdaten wirken nicht auf bestehende Hopfengaben.
+
 ## Dauer einer Rast
 
 - „Start“ und „Ende“ schreiben die Uhrzeit. Stehen beide, setzt das Backend `measured_min` auf die Differenz.
@@ -89,9 +94,9 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 
 # Automatisches Speichern
 
-- Jedes Feld wird beim Verlassen gespeichert, Notizen zusätzlich nach kurzer Tipppause. Knöpfe, Häkchen und Auswahllisten speichern sofort. Einen Speichern-Knopf gibt es nicht.
+- Jedes Feld wird beim Verlassen gespeichert, Notizen zusätzlich nach kurzer Tipppause. Knöpfe, Häkchen und Auswahllisten speichern sofort. Ein Datum wird erst beim Verlassen gespeichert, weil beim Tippen andere gültige Daten entstehen. Einen Speichern-Knopf gibt es nicht.
 - Gesendet wird nur das geänderte Feld (`PATCH`). Sind PC und Surface gleichzeitig offen, überschreiben sie sich so nicht gegenseitig; beim selben Feld gilt die letzte Eingabe.
-- Kommt die Seite wieder in den Vordergrund, lädt sie den aktuellen Stand, sofern nichts Ungespeichertes offen ist.
+- Kommt die Seite wieder in den Vordergrund, lädt sie den aktuellen Stand, sofern nichts Ungespeichertes offen ist (`fresh_data.js`).
 - Der Kopf des Suds zeigt „gespeichert“, „speichert …“ oder deutlich „nicht gespeichert“. Bei einem Verbindungsfehler bleibt die Eingabe stehen und wird erneut gesendet; beim Schließen der Seite warnt der Browser.
 - Ungültige Eingaben werden am Feld gemeldet und nicht gespeichert.
 - Alle Änderungen laufen durch eine Warteschlange (`saver.js`), eine nach der anderen. Sie bleiben dort, bis das Backend geantwortet hat, auch wenn inzwischen eine andere Seite der App offen ist. Ein neuerer Wert für dasselbe Feld ersetzt einen wartenden.
@@ -112,6 +117,8 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 | `GET`, `POST /api/hops`, `/malts`, `/yeasts`; `PATCH …/{id}` | Stammdaten |
 | `GET /api/app-host/status` | Status aus der Datei von `app-host` |
 | `GET /healthz` | Health-Check, als Einziges ohne Anmeldung |
+
+`GET /api/brews` liefert die Sude ohne Brautag zuerst, dann die neuesten; Suche und Filter kommen mit Schritt 7. Verweist eine Änderung auf eine unbekannte Sorte, antwortet das Backend mit `unknown_reference`.
 
 Archivieren und Zurückholen ist ein `PATCH` von `archived`. Die Listen der Stammdaten enthalten auch die archivierten Einträge. Einen Namen, den es in derselben Liste schon gibt, lehnt das Backend mit `name_taken` ab, ohne auf Groß- und Kleinschreibung zu achten.
 

@@ -28,9 +28,66 @@ def _master_data(conn: sqlite3.Connection) -> None:
         )
 
 
+def _brews(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """CREATE TABLE brews (
+            id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL COLLATE NOCASE,
+            brew_date TEXT,
+            status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'done')),
+            archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1)),
+            notes TEXT,
+            yeast_id INTEGER REFERENCES yeasts (id),
+            yeast_g REAL,
+            main_water_l REAL,
+            sparge_water_l REAL,
+            mash_in_planned_c REAL,
+            mash_in_measured_c REAL,
+            mash_in_at TEXT,
+            iodine_ok INTEGER NOT NULL DEFAULT 0 CHECK (iodine_ok IN (0, 1)),
+            boil_min REAL,
+            boil_started_at TEXT,
+            fermentation_start TEXT,
+            fermentation_temp_c REAL,
+            planned_volume_l REAL,
+            actual_volume_l REAL,
+            bottled_on TEXT,
+            sugar_g_per_bottle REAL,
+            bottle_size_l REAL DEFAULT 0.5,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )"""
+    )
+    # no brew date counts like a date: NULLs alone would never collide
+    conn.execute("CREATE UNIQUE INDEX brews_name_date ON brews (name, ifnull(brew_date, ''))")
+    for table, columns in (
+        ("brew_malts", "malt_id INTEGER REFERENCES malts (id), amount_kg REAL"),
+        (
+            "brew_hops",
+            """hop_id INTEGER REFERENCES hops (id), amount_g REAL, time_min REAL,
+            type TEXT NOT NULL DEFAULT 'boil' CHECK (type IN ('first_wort', 'boil', 'whirlpool', 'dry_hop')),
+            alpha_pct REAL""",
+        ),
+        (
+            "mash_steps",
+            """planned_temp_c REAL, planned_min REAL, measured_temp_c REAL, measured_min REAL,
+            started_at TEXT, ended_at TEXT""",
+        ),
+    ):
+        conn.execute(
+            f"""CREATE TABLE {table} (
+                id INTEGER PRIMARY KEY,
+                brew_id INTEGER NOT NULL REFERENCES brews (id),
+                position INTEGER NOT NULL,
+                {columns}
+            )"""
+        )
+        conn.execute(f"CREATE INDEX {table}_brew ON {table} (brew_id)")
+
+
 # Migration n is MIGRATIONS[n - 1]. Use conn.execute(), not executescript():
 # that would commit in the middle.
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data]
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data, _brews]
 
 
 class DatabaseTooNew(RuntimeError):

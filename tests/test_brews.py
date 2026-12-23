@@ -1,0 +1,169 @@
+"""The API of batches and their rows."""
+
+import pytest
+
+ROWS = {
+    "malts": ("malts", {"amount_kg": 4.5}),
+    "hops": ("hops", {"amount_g": 20, "time_min": 60, "type": "dry_hop", "alpha_pct": 7.5}),
+    "mash-steps": ("mash_steps", {"planned_temp_c": 63, "planned_min": 45}),
+}
+
+
+def post(client, path, **body):
+    response = client.post(f"/api/{path}", json=body)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def patch(client, path, **body):
+    response = client.patch(f"/api/{path}", json=body)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+@pytest.fixture
+def brew(client):
+    return post(client, "brews", name="Helles")
+
+
+@pytest.fixture
+def path(brew):
+    return f"brews/{brew['id']}"
+
+
+@pytest.fixture(params=ROWS)
+def rows(request):
+    """The path of the rows, their key in the batch and example values."""
+    return (request.param, *ROWS[request.param])
+
+
+def test_new_brew_is_empty(client, path):
+    brew = client.get(f"/api/{path}").json()
+    assert (brew["name"], brew["brew_date"], brew["status"], brew["archived"]) == ("Helles", None, "open", False)
+    assert (brew["malts"], brew["hops"], brew["mash_steps"]) == ([], [], [])
+    assert brew["bottle_size_l"] == 0.5
+
+
+def test_plan_a_brew(client, path):
+    yeast = post(client, "yeasts", name="W-34/70")
+    values = {
+        "brew_date": "2027-01-09", "planned_volume_l": 20, "yeast_id": yeast["id"], "yeast_g": 11.5,
+        "main_water_l": 18, "sparge_water_l": 14, "mash_in_planned_c": 57, "boil_min": 70, "notes": "Zeile 1\nZeile 2 ",
+    }
+    for field, value in values.items():
+        assert patch(client, path, **{field: value})[field] == value
+    brew = client.get(f"/api/{path}").json()
+    assert brew | values == brew
+    for field in values:
+        assert patch(client, path, **{field: None})[field] is None
+
+
+@pytest.mark.parametrize("change", [
+    {"name": None}, {"name": " "}, {"brew_date": "gestern"}, {"brew_date": "0202-01-09"}, {"planned_volume_l": -1},
+    {"mash_in_planned_c": 200}, {"yeast_id": "x"}, {"created_at": "2026-01-01"}, {"id": 5}, {"unknown": 1},
+])
+def test_invalid_changes(client, path, change):
+    before = client.get(f"/api/{path}").json()
+    assert client.patch(f"/api/{path}", json=change).status_code == 422
+    assert client.get(f"/api/{path}").json() == before
+
+
+def test_same_name_gets_a_number(client):
+    names = [post(client, "brews", name=name)["name"] for name in ("Helles", "Helles", "helles", "Helles (2)", "Pils")]
+    assert names == ["Helles", "Helles (2)", "helles (3)", "Helles (4)", "Pils"]
+
+
+def test_same_name_on_another_day_is_free(client):
+    first, second = post(client, "brews", name="Helles"), post(client, "brews", name="Pils")
+    patch(client, f"brews/{first['id']}", brew_date="2027-01-09")
+    assert patch(client, f"brews/{second['id']}", name="Helles")["name"] == "Helles"
+    # now on the same day
+    assert patch(client, f"brews/{second['id']}", brew_date="2027-01-09")["name"] == "Helles (2)"
+    # a batch isn't in its own way
+    assert patch(client, f"brews/{second['id']}", name="Helles (2)", brew_date="2027-01-09")["name"] == "Helles (2)"
+
+
+def test_long_name_with_number_stays_within_the_limit(client):
+    post(client, "brews", name="x" * 100)
+    assert post(client, "brews", name="x" * 100)["name"] == "x" * 96 + " (2)"
+
+
+def test_list_order(client):
+    ids = [post(client, "brews", name=name)["id"] for name in "abc"]
+    patch(client, f"brews/{ids[0]}", brew_date="2027-01-09")
+    patch(client, f"brews/{ids[1]}", brew_date="2026-01-09")
+    assert client.get("/api/brews").json() == [
+        {"id": ids[2], "name": "c", "brew_date": None, "status": "open", "archived": False},
+        {"id": ids[0], "name": "a", "brew_date": "2027-01-09", "status": "open", "archived": False},
+        {"id": ids[1], "name": "b", "brew_date": "2026-01-09", "status": "open", "archived": False},
+    ]
+
+
+def test_add_change_and_remove_rows(client, path, rows):
+    sub, key, values = rows
+    first, second = post(client, f"{path}/{sub}"), post(client, f"{path}/{sub}", **values)
+    assert second | values == second
+    for field, value in values.items():
+        assert patch(client, f"{path}/{sub}/{first['id']}", **{field: value})[field] == value
+    assert [row["id"] for row in client.get(f"/api/{path}").json()[key]] == [first["id"], second["id"]]
+    assert client.delete(f"/api/{path}/{sub}/{first['id']}").json()["id"] == first["id"]
+    assert client.delete(f"/api/{path}/{sub}/{first['id']}").status_code == 404
+    assert [row["id"] for row in client.get(f"/api/{path}").json()[key]] == [second["id"]]
+
+
+def test_rows_belong_to_one_brew(client, path, rows):
+    sub, _, values = rows
+    row = post(client, f"{path}/{sub}")
+    other = post(client, "brews", name="Pils")
+    assert client.patch(f"/api/brews/{other['id']}/{sub}/{row['id']}", json=values).status_code == 404
+    assert client.delete(f"/api/brews/{other['id']}/{sub}/{row['id']}").status_code == 404
+    assert client.post(f"/api/brews/999/{sub}", json={}).status_code == 404
+    assert client.patch(f"/api/{path}/{sub}/{row['id']}", json={"brew_id": other["id"]}).status_code == 422
+
+
+@pytest.mark.parametrize(("sub", "change"), [
+    ("malts", {"amount_kg": -1}), ("hops", {"type": "late"}), ("hops", {"type": None}), ("hops", {"alpha_pct": 101}),
+    ("mash-steps", {"planned_temp_c": 111}),
+])
+def test_invalid_rows(client, path, sub, change):
+    row = post(client, f"{path}/{sub}")
+    assert client.patch(f"/api/{path}/{sub}/{row['id']}", json=change).status_code == 422
+
+
+def test_unknown_varieties(client, path):
+    unknown = {"code": "unknown_reference", "params": {}}
+    assert client.patch(f"/api/{path}", json={"yeast_id": 9}).json() == unknown
+    assert client.post(f"/api/{path}/malts", json={"malt_id": 9}).json() == unknown
+    assert client.post(f"/api/{path}/hops", json={"hop_id": 9}).json() == unknown
+    assert client.get(f"/api/{path}").json()["malts"] == []
+
+
+def test_hop_brings_its_default_alpha(client, path):
+    perle = post(client, "hops", name="Perle", default_alpha_pct=7.5)
+    citra = post(client, "hops", name="Citra", default_alpha_pct=12)
+    unknown = post(client, "hops", name="Wildhopfen")
+    assert post(client, f"{path}/hops", hop_id=perle["id"])["alpha_pct"] == 7.5
+    row = post(client, f"{path}/hops")
+    row_path = f"{path}/hops/{row['id']}"
+    # entered before a hop was chosen
+    patch(client, row_path, alpha_pct=5)
+    assert patch(client, row_path, hop_id=unknown["id"])["alpha_pct"] == 5
+    assert patch(client, row_path, hop_id=perle["id"])["alpha_pct"] == 7.5
+    # a changed value stays with the same hop, also when the default changes
+    patch(client, row_path, alpha_pct=6.8)
+    patch(client, f"hops/{perle['id']}", default_alpha_pct=9)
+    assert patch(client, row_path, hop_id=perle["id"])["alpha_pct"] == 6.8
+    assert patch(client, row_path, hop_id=citra["id"])["alpha_pct"] == 12
+    assert patch(client, row_path, hop_id=perle["id"], alpha_pct=3)["alpha_pct"] == 3
+    assert patch(client, row_path, hop_id=unknown["id"])["alpha_pct"] is None
+
+
+def test_changing_a_row_updates_the_brew(client, path, monkeypatch):
+    monkeypatch.setattr("app.brews.routes.now", lambda: "2030-01-01T00:00:00+00:00")
+    post(client, f"{path}/malts")
+    assert client.get(f"/api/{path}").json()["updated_at"].startswith("2030")
+
+
+def test_brews_cannot_be_deleted(client, path):
+    assert client.delete(f"/api/{path}").status_code == 405
+    assert client.get("/api/brews/999").status_code == 404
