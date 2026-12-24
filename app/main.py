@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from . import app_host_routes, auth, db, errors
 from .brews import routes as brew_routes
 from .master_data import routes as master_data_routes
+from .recipes import routes as recipe_routes
 from .settings import Settings, get_settings
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -60,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(app_host_routes.router)
     app.include_router(master_data_routes.router)
     app.include_router(brew_routes.router)
+    app.include_router(recipe_routes.router)
     # last: it answers every path the routes above don't
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app

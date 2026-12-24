@@ -5,6 +5,19 @@ zuerst. Für die Arbeit an offenen Einträgen muss man es nicht lesen.
 
 Die Schritte 1 bis 7 von Version 1 stehen in [`plan.md`](plan.md).
 
+## B-008: Rezepte importieren
+**Bereich:** Import · **Priorität:** offen
+**Erledigt:** 2026-12-24 in PR #14
+
+JSON von maischemalzundmehr.de. Ein Import legt einen Sud an, kein eigenes Rezept.
+
+**Lösung:** Der Nutzer fügt die Adresse des Rezepts ein, das Backend holt den
+JSON-Export der Seite (`app/recipes/`). Unbekannte Sorten ordnet der Nutzer vor
+dem Anlegen zu. Was der Sud nicht aufnehmen kann, steht in den Notizen. Dateien
+und BeerXML sind jetzt B-014.
+
+**Fertig, wenn:** aus einem Rezept der Seite ein geplanter Sud entsteht.
+
 ## B-007: Sudhausausbeute berechnen
 **Bereich:** Berechnungen · **Priorität:** offen
 **Erledigt:** 2026-12-24 in PR #13

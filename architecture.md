@@ -92,6 +92,13 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Die Oberfläche zeigt nur die Uhrzeit und findet das Datum selbst: Eine Korrektur bleibt so nah wie möglich am bisherigen Wert, ein neues Ende liegt nach dem Beginn. So stimmt die Dauer auch über Mitternacht.
 - Eine von Hand eingetragene Dauer bleibt stehen, bis sich eine der beiden Uhrzeiten wieder ändert.
 
+## Import eines Rezepts
+
+- Zwei Schritte: `GET` liest das Rezept und ändert nichts, `POST` legt den Sud mit allen Zeilen in einer Transaktion an. Dazwischen ordnet der Nutzer die Sorten zu.
+- Eine Sorte im `POST` ist eine ID oder ein Name. Gibt es den Namen noch nicht, entsteht sie.
+- Werte, die das Backend nicht sicher versteht (unbekannte Einheit, Hopfenart oder Maischform), führen zu `recipe_format` statt zu einem falschen Sud.
+- Was der Sud nicht aufnehmen kann, liefert das Backend unter `details`; die Oberfläche macht daraus den deutschen Text der Notizen.
+
 ---
 
 # Automatisches Speichern
@@ -121,6 +128,8 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 | `PATCH`, `DELETE /api/brews/{id}/malts/{row}` usw. | Zeile ändern oder entfernen |
 | `PATCH /api/brews/{id}/measurements/{point}` | Messwerte eines Messpunkts; `GET` des Suds liefert alle drei unter `measurements` |
 | `GET`, `POST /api/hops`, `/malts`, `/yeasts`; `PATCH …/{id}` | Stammdaten |
+| `GET /api/recipe?address=` | Rezept von maischemalzundmehr.de lesen, ändert nichts |
+| `POST /api/recipe` | Sud aus einem Rezept anlegen, samt fehlenden Sorten |
 | `GET /api/app-host/status` | Status aus der Datei von `app-host` |
 | `GET /healthz` | Health-Check, als Einziges ohne Anmeldung |
 
@@ -134,7 +143,8 @@ Archivieren und Zurückholen ist ein `PATCH` von `archived`. Die Listen der Stam
 
 - Basic Auth für Oberfläche und API. Ein leeres Passwort schaltet sie ab, nur für die lokale Entwicklung; im Betrieb protokolliert die App dann eine Warnung.
 - Ändernde Anfragen mit fremdem oder fehlendem `Origin` werden abgelehnt, weil der Browser Basic-Auth-Daten automatisch mitschickt.
-- Eingaben erscheinen nur als Text, nie als HTML.
+- Eingaben erscheinen nur als Text, nie als HTML. Das gilt auch für importierte Rezepte.
+- Die einzige Verbindung nach außen ist der Import. Aus der eingefügten Adresse nimmt das Backend nur die Nummer des Rezepts und die Umrechnung, angefragt wird immer maischemalzundmehr.de (`mmum.py`).
 
 ---
 
@@ -191,6 +201,7 @@ app/
   export.py             Export-Befehl
   brews/                Routen, Modelle, Kopieren, Namensregel
   master_data/          Routen und Modelle der Stammdaten
+  recipes/              Import von maischemalzundmehr.de
   db/                   Verbindung, Schema, Migrationen
   static/               Oberfläche: ein Modul je Bereich, gemeinsame Feld-Bausteine
 app-host/               app.yaml, compose.yml

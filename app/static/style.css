@@ -205,3 +205,10 @@ header h1 { overflow-wrap: anywhere; }
 
 .result { margin: 12px 0 0; color: var(--muted); }
 .result strong { color: var(--text); }
+
+h3 { margin: 16px 0 4px; font-size: 1rem; }
+.unknown { margin: 0; padding: 0; list-style: none; }
+.unknown li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.unknown .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.unknown select { flex: 1; }
+.create { margin: 20px 0; }
