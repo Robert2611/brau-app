@@ -77,10 +77,21 @@ input:read-only { color: var(--muted); }
 .error { color: var(--problem); font-size: 0.85rem; }
 .error:empty { display: none; }
 
-.problems-only[data-state="saved"] { display: none; }
-save-state { color: var(--muted); font-size: 0.85rem; }
+/* The same size in every state: nothing may move while a field is left by tapping something else. */
+save-state {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  width: 210px;
+  height: var(--touch);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+.problems-only[data-state="saved"] { visibility: hidden; }
 save-state:is([data-state="failed"], [data-state="invalid"]) {
-  padding: 6px 12px;
+  justify-content: center;
+  padding: 0 10px;
   border-radius: 8px;
   background: var(--problem);
   color: #fff;
@@ -146,8 +157,8 @@ header h1 { overflow-wrap: anywhere; }
 .basics .wide { flex: 1; min-width: 260px; }
 .labelled { display: flex; flex-direction: column; gap: 2px; width: 190px; }
 .labelled > span { color: var(--muted); font-size: 0.85rem; }
-.plan .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
-@media (max-width: 1000px) { .plan .sides { grid-template-columns: 1fr; } }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+@media (max-width: 1000px) { .sides { grid-template-columns: 1fr; } }
 
 .parts { margin: 0; padding: 0; list-style: none; }
 .parts li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 6px 0; }
@@ -176,3 +187,10 @@ header h1 { overflow-wrap: anywhere; }
 .steps + button { margin-top: 12px; }
 .check { display: flex; align-items: center; gap: 12px; min-height: var(--touch); margin-top: 12px; cursor: pointer; }
 .check input { width: 28px; min-height: 28px; height: 28px; margin: 0; accent-color: var(--accent); }
+
+.status { width: 170px; }
+.area .single number-field { width: 140px; }
+.day-row { display: flex; align-items: flex-start; gap: 8px; }
+.day-row date-field { width: 190px; }
+.labelled.day { width: auto; }
+.sides .labelled:not(.day, .wide) { width: 170px; }

@@ -43,6 +43,12 @@ class SavingField extends HTMLElement {
     this.input.value = this.format(this.#value);
   }
 
+  // Enters a value like the user would, for a button next to the field.
+  enter(value) {
+    this.input.value = this.format(value);
+    this.commit();
+  }
+
   // The event that saves the field.
   get saveOn() {
     return "change";

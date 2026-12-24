@@ -53,8 +53,8 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 5. Gärung und Abfüllung
 
-- [ ] Bereich „Gärung/Abfüllung“ mit Gärdaten, Messwerten, Abfüllung, Zucker und Notizen
-- [ ] Status offen/abgeschlossen
+- [x] Bereich „Gärung/Abfüllung“ mit Gärdaten, Messwerten, Abfüllung, Zucker und Notizen
+- [x] Status offen/abgeschlossen
 
 **Fertig, wenn:** alle Felder aus der Spezifikation erfasst werden können und ein abgeschlossener Sud bearbeitbar bleibt.
 
