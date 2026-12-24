@@ -1,5 +1,6 @@
 // The start page: the list of batches.
 
+import { copyBrew } from "./copy_brew.js";
 import { formatDate } from "./fields.js";
 import { keepFresh } from "./fresh_data.js";
 import { startLastBackup } from "./last_backup.js";
@@ -49,12 +50,28 @@ export function showStartPage(root) {
     });
   }
 
+  function copy(brew) {
+    creating = true;
+    draw();
+    copyBrew(brew.id, {
+      onDone: (created) => {
+        if (active) location.hash = `#/brews/${created.id}`;
+      },
+      onError: (problem) => {
+        creating = false;
+        error = problem;
+        draw();
+      },
+    });
+  }
+
   const brewTemplate = (brew) => html`
     <li>
       <a href="#/brews/${brew.id}">
         <span class="name">${brew.name}</span>
         <span class="day">${brew.brew_date === null ? "noch kein Brautag" : `Brautag ${formatDate(brew.brew_date)}`}</span>
       </a>
+      <button aria-label="${brew.name} kopieren" ?disabled=${creating} @click=${() => copy(brew)}>Kopieren</button>
     </li>
   `;
 

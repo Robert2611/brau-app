@@ -60,7 +60,7 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 6. Kopieren
 
-- [ ] Kopieren nach den Regeln der Spezifikation, Knopf auf der Startseite und im Sud
+- [x] Kopieren nach den Regeln der Spezifikation, Knopf auf der Startseite und im Sud
 
 **Fertig, wenn:** Tests für jedes Feld belegen, dass es übernommen wird oder leer bleibt, und Änderungen an der Kopie das Original nicht berühren.
 

@@ -69,6 +69,7 @@ button, .button {
   white-space: nowrap;
   cursor: pointer;
 }
+button:disabled { opacity: 0.5; cursor: default; }
 :is(button, a, input, select, textarea):focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 input, select, textarea { width: 100%; min-width: 0; }
 textarea { min-height: 130px; padding: 10px 14px; resize: vertical; field-sizing: content; }
@@ -133,14 +134,16 @@ number-field input { text-align: right; }
 .primary { background: var(--accent); color: #fff; }
 
 .brews { margin: 0; padding: 0; list-style: none; }
+.brews li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
 .brews a {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
   min-height: 56px;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--line);
   color: var(--text);
   text-decoration: none;
 }
