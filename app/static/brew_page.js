@@ -1,6 +1,7 @@
 // The page of one batch: the head and the four areas.
 
 import { boilTemplate } from "./boil_area.js";
+import { fermentationTemplate } from "./fermentation_area.js";
 import { formatDate, today } from "./fields.js";
 import { keepFresh } from "./fresh_data.js";
 import { mashTemplate } from "./mash_area.js";
@@ -28,6 +29,8 @@ function areaOfToday(brew) {
   if (brew.brew_date === null || brew.brew_date > today()) return "plan";
   return brew.brew_date === today() ? "mash" : "fermentation";
 }
+
+const STATUS = [["open", "offen"], ["done", "abgeschlossen"]];
 
 // Shows the page. area: one of AREAS, or null for the one that fits today.
 // Returns {id, show(area), end()}.
@@ -174,7 +177,7 @@ export function showBrewPage(root, id, area) {
     if (area === "plan") return planTemplate(brew, page);
     if (area === "mash") return mashTemplate(brew, page);
     if (area === "boil") return boilTemplate(brew, page);
-    return html`<p class="empty">Dieser Bereich kommt mit einer der nächsten Versionen.</p>`;
+    return fermentationTemplate(brew, page);
   }
 
   function contentTemplate() {
@@ -199,6 +202,7 @@ export function showBrewPage(root, id, area) {
           <h1>${brew?.name ?? "Sud"}</h1>
           ${brew?.brew_date ? html`<span class="brew-day">Brautag ${formatDate(brew.brew_date)}</span>` : nothing}
           <save-state></save-state>
+          ${brew ? html`<choice-field class="status" label="Status" field="status" required .choices=${STATUS} .path=${path} .value=${brew.status}></choice-field>` : nothing}
         </header>
         ${error ? html`<p class="error" role="alert">${message(error)}</p>` : nothing}
         ${contentTemplate()}

@@ -101,6 +101,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Kommt die Seite wieder in den Vordergrund, lädt sie den aktuellen Stand, sofern nichts Ungespeichertes offen ist (`fresh_data.js`).
 - Der Kopf des Suds zeigt „gespeichert“, „speichert …“ oder deutlich „nicht gespeichert“. Bei einem Verbindungsfehler bleibt die Eingabe stehen und wird erneut gesendet; beim Schließen der Seite warnt der Browser.
 - Ungültige Eingaben werden am Feld gemeldet und nicht gespeichert.
+- Die Anzeige „gespeichert“/„nicht gespeichert“ ist immer gleich groß. Sonst würden Knöpfe und Reiter verrutschen, während man ein Feld durch Antippen von etwas anderem verlässt.
 - Alle Änderungen laufen durch eine Warteschlange (`saver.js`), eine nach der anderen. Sie bleiben dort, bis das Backend geantwortet hat, auch wenn inzwischen eine andere Seite der App offen ist. Ein neuerer Wert für dasselbe Feld ersetzt einen wartenden und wird zuletzt gesendet.
 - Ein offener Sud bleibt beim Wechsel des Bereichs im Speicher der Seite, samt allen noch nicht gesendeten Eingaben. Das Laden eines anderen Suds braucht eine Verbindung. Die Warteschlange übersteht kein Neuladen der Seite.
 - Lehnt das Backend einen Wert ab, dessen Feld nicht mehr zu sehen ist, erscheint ein Hinweis, und die Seite lädt den gespeicherten Stand.

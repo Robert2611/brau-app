@@ -63,5 +63,31 @@ export function brewParts(brew, page) {
     </div>
   `;
 
-  return { number, labelled, variety, rowNumber, rows, hops, water };
+  // The values of a measuring point
+  const measurement = (point) => {
+    const value = (label, field, unit, max) =>
+      labelled(label, html`
+        <number-field label=${label} unit=${unit} max=${max} field=${field} .path=${page.measurementPath(point)}
+          .value=${brew.measurements[point][field]}></number-field>
+      `);
+    return html`
+      <div class="fields">
+        ${value("Würze", "plato", "°P", 100)}
+        ${value("Würze optisch", "plato_optical", "°P", 100)}
+        ${value("Volumen", "volume_l", "l", 10000)}
+      </div>
+    `;
+  };
+
+  const yeast = () => html`
+    <div class="single">
+      ${variety("yeasts", "Hefe", "yeast_id", brew, path)}
+      ${number("Hefemenge", "yeast_g", "g", 100000)}
+      <span class="gap"></span>
+    </div>
+  `;
+
+  const notes = () => html`<notes-field label="Notizen" field="notes" .path=${path} .value=${brew.notes}></notes-field>`;
+
+  return { number, labelled, variety, rowNumber, rows, hops, water, measurement, yeast, notes };
 }

@@ -6,8 +6,7 @@ import { html } from "./vendor/lit-html/lit-html.js";
 // brew: the data of the batch; page: see brew_page.js
 export function planTemplate(brew, page) {
   const { path } = page;
-
-  const { number, labelled, variety, rowNumber, rows, hops, water } = brewParts(brew, page);
+  const { number, labelled, variety, rowNumber, rows, hops, water, yeast, notes } = brewParts(brew, page);
 
   return html`
     <div class="plan">
@@ -27,11 +26,7 @@ export function planTemplate(brew, page) {
           <h2>Hopfen</h2>
           ${hops()}
           <h2>Hefe</h2>
-          <div class="single">
-            ${variety("yeasts", "Hefe", "yeast_id", brew, path)}
-            ${number("Hefemenge", "yeast_g", "g", 100000)}
-            <span class="gap"></span>
-          </div>
+          ${yeast()}
         </div>
         <div>
           <h2>Wasser</h2>
@@ -51,7 +46,7 @@ export function planTemplate(brew, page) {
           <h2>Kochen</h2>
           <div class="fields">${labelled("Kochdauer", number("Kochdauer", "boil_min", "min", 100000))}</div>
           <h2>Notizen</h2>
-          <notes-field label="Notizen" field="notes" .path=${path} .value=${brew.notes}></notes-field>
+          ${notes()}
         </div>
       </div>
     </div>

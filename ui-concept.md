@@ -150,7 +150,8 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 └─────────────────────────────────────────────────┘
 ```
 
-- „Heute“ trägt das aktuelle Datum ein; es lässt sich ändern.
+- „Heute“ steht neben dem leeren Datumsfeld und trägt das aktuelle Datum ein; es lässt sich ändern.
+- Neben der abgefüllten Menge steht die geplante.
 - Notizen sind ein einziges freies Textfeld, auch für Verkostung und Verbesserungen.
 
 # Stammdaten

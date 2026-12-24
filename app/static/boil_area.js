@@ -7,22 +7,7 @@ import { html } from "./vendor/lit-html/lit-html.js";
 // brew: the data of the batch; page: see brew_page.js
 export function boilTemplate(brew, page) {
   const { path } = page;
-  const { number, labelled, hops } = brewParts(brew, page);
-
-  const measurement = (point) => {
-    const value = (label, field, unit, max) =>
-      labelled(label, html`
-        <number-field label=${label} unit=${unit} max=${max} field=${field} .path=${page.measurementPath(point)}
-          .value=${brew.measurements[point][field]}></number-field>
-      `);
-    return html`
-      <div class="fields">
-        ${value("Würze", "plato", "°P", 100)}
-        ${value("Würze optisch", "plato_optical", "°P", 100)}
-        ${value("Volumen", "volume_l", "l", 10000)}
-      </div>
-    `;
-  };
+  const { number, labelled, hops, measurement } = brewParts(brew, page);
 
   return html`
     <div class="area">

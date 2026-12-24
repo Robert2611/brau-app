@@ -44,7 +44,9 @@ class NewBrew(Change):
 
 
 class BrewChange(Change):
-    name: Name = ""  # the default is never used
+    # the defaults of fields that can't be empty are never used
+    name: Name = ""
+    status: Literal["open", "done"] = "open"
     brew_date: Day | None = None
     planned_volume_l: Liters | None = None
     yeast_id: Reference | None = None
@@ -57,6 +59,12 @@ class BrewChange(Change):
     iodine_ok: bool = False
     boil_min: Minutes | None = None
     boil_started_at: Moment | None = None
+    fermentation_start: Day | None = None
+    fermentation_temp_c: Celsius | None = None
+    actual_volume_l: Liters | None = None
+    bottled_on: Day | None = None
+    sugar_g_per_bottle: Grams | None = None
+    bottle_size_l: Liters | None = None
     notes: Notes | None = None
 
 
