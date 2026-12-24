@@ -3,7 +3,7 @@
 Hier stehen nur offene Einträge. Ist einer erledigt, wandert er nach
 [`BACKLOG_DONE.md`](BACKLOG_DONE.md), mit Datum und Pull Request oder Commit.
 Neue Einträge bekommen die nächste freie ID; IDs werden nie wiederverwendet.
-Die nächste freie ID ist B-014.
+Die nächste freie ID ist B-015.
 
 Was für Version 1 gebaut wurde, steht in [`plan.md`](plan.md).
 
@@ -57,15 +57,6 @@ das WLAN am Brauplatz länger ausfällt (zeigt sich in B-001).
 Die folgenden Einträge sind Ideen für die Zeit nach Version 1. Vor der Umsetzung
 sind Einzelheiten zu klären.
 
-## B-008: Rezepte importieren
-**Bereich:** Import · **Priorität:** offen
-
-JSON von maischemalzundmehr.de, später eventuell weitere Quellen wie BeerXML.
-Ein Import legt einen Sud an, kein eigenes Rezept. Zu klären: wie fehlende
-Sorten zugeordnet oder angelegt werden.
-
-**Fertig, wenn:** aus einer JSON-Datei ein geplanter Sud entsteht.
-
 ## B-009: Sonstige Zutaten
 **Bereich:** Datenmodell, Oberfläche · **Priorität:** offen
 
@@ -100,3 +91,11 @@ Zu klären: wie sich die App bemerkbar macht, wenn der Bildschirm aus ist.
 Nur falls es später gebraucht wird. Heute gibt es eine gemeinsame Anmeldung.
 
 **Fertig, wenn:** geklärt ist, ob und wofür es gebraucht wird, und das umgesetzt ist.
+
+## B-014: Rezepte aus anderen Quellen importieren
+**Bereich:** Import · **Priorität:** offen
+
+Zum Beispiel BeerXML oder eine JSON-Datei von maischemalzundmehr.de, falls der
+Import über die Adresse einmal nicht mehr geht.
+
+**Fertig, wenn:** aus einer solchen Datei ein geplanter Sud entsteht.

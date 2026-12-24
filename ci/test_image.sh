@@ -42,5 +42,7 @@ curl --fail --silent --show-error "$url/healthz"; echo
 [ "$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/")" = 401 ]
 curl --fail --silent --show-error --user "$BASIC_AUTH_USER:$BASIC_AUTH_PASSWORD" "$url/" | grep -q Brau-App
 compose exec -T app python -m app.export | python3 -m json.tool >/dev/null
+# certificates for reading recipes over https
+compose exec -T app python -c "import ssl; assert ssl.create_default_context().cert_store_stats()['x509_ca']"
 [ "$(stat -c %u "$APP_DATA_DIR/brau.sqlite3")" = "$uid" ]
 echo "$image is fine"

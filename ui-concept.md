@@ -36,7 +36,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 ```text
 ┌─────────────────────────────────────────────────┐
-│ Sude               [ Stammdaten ] [ + NEUER SUD ]│
+│ Sude    [ Stammdaten ] [ Import ] [ + NEUER SUD ]│
 │ [ Suche...                 ]       [ Filter ]   │
 │ Offen                                           │
 │   Helles          Brautag 09.01.   [ Kopieren ] │
@@ -158,6 +158,25 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 - Neben der abgefüllten Menge steht die geplante.
 - Unter der Abfüllung steht der Alkoholgehalt.
 - Notizen sind ein einziges freies Textfeld, auch für Verkostung und Verbesserungen.
+
+# Import
+
+```text
+┌─────────────────────────────────────────────────┐
+│ [ ‹ Sude ]  Rezept importieren                  │
+│ [ Adresse des Rezepts              ] [ Laden ]  │
+│ Schwalbe Pils                                   │
+│ 2 × Malz, 3 × Hopfen, 4 × Rast                  │
+│ Diese Sorten fehlen in den Stammdaten. …        │
+│ Hefe                                            │
+│  W34/70                 [ Neu anlegen        ▾ ]│
+│ [ SUD ANLEGEN ]                                 │
+└─────────────────────────────────────────────────┘
+```
+
+- Der Nutzer fügt die Adresse eines Rezepts auf maischemalzundmehr.de ein.
+- Für jede unbekannte Sorte wählt er eine vorhandene oder lässt „Neu anlegen“ stehen. Bekannte Sorten werden nicht abgefragt.
+- „Sud anlegen“ öffnet den neuen Sud in „Planen“.
 
 # Stammdaten
 

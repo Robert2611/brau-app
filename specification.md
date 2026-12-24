@@ -17,8 +17,9 @@ Dokumentations-App zur Erfassung und Wiederholung von Bieren bzw. Suden. Aufbau 
 - Die zentrale fachliche Einheit ist ein **Sud**
 - Die App verwaltet keine getrennten Rezepte
 - Ein neuer Sud kann entweder:
-  - komplett leer angelegt werden oder
-  - aus einem bereits vorhandenen Sud kopiert werden
+  - komplett leer angelegt werden,
+  - aus einem bereits vorhandenen Sud kopiert werden oder
+  - aus einem Rezept von maischemalzundmehr.de entstehen (Abschnitt 13)
 - Beim Kopieren entsteht ein vollständig unabhängiger neuer Sud. Nach dem Kopieren bestehen keine Beziehungen zwischen den beiden Suden. Änderungen an einem Sud haben keinerlei Auswirkungen auf den anderen.
 
 ---
@@ -297,6 +298,17 @@ Weil das Volumen nach dem Kochen heiß gemessen wird, rechnet die App 4 % davon 
 
 ---
 
+# 13. Import von maischemalzundmehr.de
+
+- Der Nutzer fügt die Adresse eines Rezepts ein, die App holt es über den JSON-Export der Seite und legt einen Sud an. Ein eigenes Rezept entsteht nicht.
+- Wurde das Rezept auf der Seite umgerechnet, steht das in der Adresse und gilt auch für den Import.
+- Übernommen werden Name, Malz, Hopfen (Stopfhopfen als Dry Hop), Hefe, Haupt- und Nachguss, Einmaischtemperatur, Rasten und Kochdauer. Bei Dekoktion gilt das gesamte Einmaisch- und Zubrühwasser als Hauptguss.
+- Wofür der Sud kein Feld hat, kommt in die Notizen: Adresse, Autor, Biersorte, Ausschlagwürze, Stammwürze, Bittere, Dekoktionsschritte, Abmaischtemperatur, weitere Zutaten, Gärtemperatur, Endvergärungsgrad, Karbonisierung, Beschreibung und Anmerkungen.
+- Die Abfüllmenge bleibt leer, denn die Seite nennt nur die Ausschlagwürze.
+- Sorten mit gleichem Namen werden erkannt, Groß- und Kleinschreibung zählt nicht. Für jede andere wählt der Nutzer vor dem Anlegen eine vorhandene Sorte oder lässt sie neu anlegen; neue Hopfensorten bekommen die Alphasäure des Rezepts als Vorschlagswert.
+
+---
+
 # Spätere Erweiterungen (V2+)
 
 Ideen für die Zeit nach Version 1 stehen als Einträge in [`BACKLOG.md`](BACKLOG.md).
@@ -371,7 +383,6 @@ Einzelheiten: [`ui-concept.md`](ui-concept.md)
 
 # Was V1 bewusst weglässt
 
-- JSON-Import
 - BeerXML
 - sonstige Zutaten
 - Statistiken

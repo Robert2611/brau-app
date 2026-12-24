@@ -2,6 +2,7 @@
 
 import { AREAS, showBrewPage } from "./brew_page.js";
 import { warnAboutInvalid } from "./fields.js";
+import { showImportPage } from "./import_page.js";
 import { MASTER_DATA_KINDS, showMasterDataPage } from "./master_data_page.js";
 import { showStartPage } from "./start_page.js";
 
@@ -29,7 +30,8 @@ function route() {
   else if (area === "brews" && /^\d+$/.test(name)) {
     brewPage = showBrewPage(root, name, brewArea);
     endPage = brewPage.end;
-  } else endPage = showStartPage(root);
+  } else if (area === "import") endPage = showImportPage(root);
+  else endPage = showStartPage(root);
 }
 
 addEventListener("hashchange", route);
