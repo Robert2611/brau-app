@@ -197,3 +197,8 @@ header h1 { overflow-wrap: anywhere; }
 .day-row date-field { width: 190px; }
 .labelled.day { width: auto; }
 .sides .labelled:not(.day, .wide) { width: 170px; }
+
+.search { display: flex; gap: 12px; padding: 4px 0; }
+.search input { flex: 1; }
+.search select { width: 270px; }
+.archive-mark { padding: 4px 12px; border-radius: 8px; background: var(--line); font-size: 0.85rem; font-weight: 600; }

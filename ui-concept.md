@@ -48,7 +48,8 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ```
 
 - Oben stehen die offenen Sude, darunter die abgeschlossenen.
-- Die Suche gilt für beide Listen. Über den Filter lassen sich auch archivierte Sude anzeigen und zurückholen.
+- Die Suche findet Name und Brautag, z. B. „helles 2026“, und gilt für beide Listen. Der Filter zeigt nur offene, nur abgeschlossene oder die archivierten Sude; diese lassen sich dort zurückholen.
+- Suche und Filter bleiben stehen, wenn man einen Sud öffnet und zurückkommt.
 - Unten steht, wann zuletzt gesichert wurde. Probleme mit Sicherung oder `app-host` erscheinen oben als Warnung.
 
 # Kopf eines Suds
@@ -64,7 +65,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 - Jede Eingabe wird automatisch gespeichert; einen Speichern-Knopf gibt es nicht. Links steht, ob alles gespeichert ist. Klappt es nicht, erscheint deutlich „nicht gespeichert“.
 - Fällt die Verbindung aus, während ein Sud offen ist, geht es in allen Bereichen weiter: Eingaben bleiben sichtbar und werden später gesendet. Neue Zeilen erscheinen erst mit der Verbindung.
-- Sude werden archiviert statt gelöscht.
+- Sude werden archiviert statt gelöscht. Es gibt keine Rückfrage, denn derselbe Knopf holt den Sud zurück. Archivierte Sude sind im Kopf gekennzeichnet und bleiben bearbeitbar.
 - „Kopieren“ legt die Kopie an und öffnet sie gleich in „Planen“.
 - Gibt es Name und Brautag schon, hängt die App „(2)“ an den Namen an.
 

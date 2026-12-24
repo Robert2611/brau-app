@@ -217,9 +217,11 @@ export function showBrewPage(root, id, area) {
           <a class="button" href="#/">‹ Sude</a>
           <h1>${brew?.name ?? "Sud"}</h1>
           ${brew?.brew_date ? html`<span class="brew-day">Brautag ${formatDate(brew.brew_date)}</span>` : nothing}
+          ${brew?.archived ? html`<span class="archive-mark">archiviert</span>` : nothing}
           <save-state></save-state>
           ${brew ? html`<choice-field class="status" label="Status" field="status" required .choices=${STATUS} .path=${path} .value=${brew.status}></choice-field>
-            <button ?disabled=${copying} @click=${copy}>Kopieren</button>` : nothing}
+            <button ?disabled=${copying} @click=${copy}>Kopieren</button>
+            <button @click=${() => page.set(path, "archived", !brew.archived)}>${brew.archived ? "Zurückholen" : "Archivieren"}</button>` : nothing}
         </header>
         ${error ? html`<p class="error" role="alert">${message(error)}</p>` : nothing}
         ${contentTemplate()}

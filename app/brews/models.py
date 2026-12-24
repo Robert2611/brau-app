@@ -47,6 +47,7 @@ class BrewChange(Change):
     # the defaults of fields that can't be empty are never used
     name: Name = ""
     status: Literal["open", "done"] = "open"
+    archived: bool = False
     brew_date: Day | None = None
     planned_volume_l: Liters | None = None
     yeast_id: Reference | None = None
