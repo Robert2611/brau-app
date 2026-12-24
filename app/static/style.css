@@ -202,3 +202,6 @@ header h1 { overflow-wrap: anywhere; }
 .search input { flex: 1; }
 .search select { width: 270px; }
 .archive-mark { padding: 4px 12px; border-radius: 8px; background: var(--line); font-size: 0.85rem; font-weight: 600; }
+
+.result { margin: 12px 0 0; color: var(--muted); }
+.result strong { color: var(--text); }

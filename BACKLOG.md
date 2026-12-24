@@ -57,29 +57,6 @@ das WLAN am Brauplatz länger ausfällt (zeigt sich in B-001).
 Die folgenden Einträge sind Ideen für die Zeit nach Version 1. Vor der Umsetzung
 sind Einzelheiten zu klären.
 
-## B-005: Alkoholgehalt berechnen
-**Bereich:** Berechnungen · **Priorität:** offen
-
-Aus den °P-Werten nach dem Kochen und nach der Gärung. Es zählt der Wert aus der
-Dichte, nicht der optische. Zu klären: ob der Zucker in der Flasche mitzählt.
-
-**Fertig, wenn:** der Alkoholgehalt im Sud steht, sobald beide Messwerte da sind.
-
-## B-006: Bittere (IBU) berechnen
-**Bereich:** Berechnungen · **Priorität:** offen
-
-Aus Alphasäure, Menge und Kochzeit der Hopfengaben. Zu klären: die Formel, und
-wie Vorderwürze- und Whirlpool-Hopfen zählen.
-
-**Fertig, wenn:** die IBU beim Planen angezeigt und bei Änderungen am Hopfen angepasst werden.
-
-## B-007: Sudhausausbeute berechnen
-**Bereich:** Berechnungen · **Priorität:** offen
-
-Aus Schüttung, °P und Volumen nach dem Kochen.
-
-**Fertig, wenn:** die Ausbeute im Sud steht, sobald die Werte da sind.
-
 ## B-008: Rezepte importieren
 **Bereich:** Import · **Priorität:** offen
 
@@ -98,7 +75,7 @@ eventuell Wasser-pH und Mineralwerte.
 **Fertig, wenn:** ein Sud solche Zutaten enthält und sie mitkopiert werden.
 
 ## B-010: Statistiken über mehrere Sude
-**Bereich:** Auswertung · **Priorität:** offen · **Braucht:** B-007 für Ausbeute-Trends
+**Bereich:** Auswertung · **Priorität:** offen
 
 **Fertig, wenn:** geklärt ist, welche Fragen beantwortet werden sollen, und die Auswertung sie beantwortet.
 

@@ -1,8 +1,14 @@
 // The area "Gärung/Abfüllung" of a batch: fermentation, bottling and notes.
 
-import { brewParts } from "./brew_parts.js";
+import { brewParts, result, rounded } from "./brew_parts.js";
+import { alcohol } from "./calculations.js";
 import { formatNumber, today } from "./fields.js";
 import { html, nothing } from "./vendor/lit-html/lit-html.js";
+
+function alcoholText(brew) {
+  const value = alcohol(brew);
+  return value && `${rounded(value.total, 1)} % vol${value.sugar ? `, davon ${rounded(value.sugar, 1)} aus dem Zucker` : ""}`;
+}
 
 // brew: the data of the batch; page: see brew_page.js
 export function fermentationTemplate(brew, page) {
@@ -45,6 +51,7 @@ export function fermentationTemplate(brew, page) {
           ${labelled("Zucker pro Flasche", number("Zucker pro Flasche", "sugar_g_per_bottle", "g", 100000))}
           ${labelled("Flaschengröße", number("Flaschengröße", "bottle_size_l", "l", 10000))}
         </div>
+        ${result("Alkoholgehalt", alcoholText(brew))}
         <h2>Notizen</h2>
         ${notes()}
       </div>
