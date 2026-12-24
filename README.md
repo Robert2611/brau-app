@@ -5,7 +5,7 @@ Dokumentiert selbst gebraute Biere: einen Sud planen, am Brautag die Werte festh
 - Was sie können soll: [`specification.md`](specification.md)
 - Wie sie bedient wird: [`ui-concept.md`](ui-concept.md)
 - Wie sie gebaut ist: [`architecture.md`](architecture.md)
-- Was fertig ist: [`plan.md`](plan.md)
+- Was offen ist: [`BACKLOG.md`](BACKLOG.md), wie Version 1 entstand: [`plan.md`](plan.md)
 
 ## Installieren
 

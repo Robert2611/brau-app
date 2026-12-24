@@ -75,7 +75,4 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 8. Praxistest
 
-- [ ] Ein echter Brautag am Surface Go (von Hand), Auffälligkeiten notieren
-- [ ] Nachbessern
-
-**Fertig, wenn:** ein Brautag ohne Zettel dokumentiert wurde.
+Weiter in [`BACKLOG.md`](BACKLOG.md): B-001 (Praxistest) und B-002 (Release v1.0.0). Dieser Plan ist damit abgeschlossen, neue Arbeit kommt ins Backlog.

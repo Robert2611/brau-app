@@ -285,21 +285,7 @@ Eine separate Rezeptsuche ist nicht vorgesehen.
 
 # Spätere Erweiterungen (V2+)
 
-- JSON-Import von maischemalzundmehr.de
-- Weitere Import-Quellen, z. B. BeerXML
-- Automatische IBU-Berechnung aus Alphasäure + Menge + Kochzeit
-- Berechnung der Sudhausausbeute
-- Berechnung des Alkoholgehalts
-- Sonstige Zutaten als eigene Kategorie:
-  - Wasser-Salze
-  - Klärmittel wie Irish Moss
-  - Gewürze
-- Statistiken/Auswertungen über mehrere Sude
-  - z. B. Ausbeute-Trends
-- Export einzelner Sude, z. B. PDF/CSV
-- Erinnerungen/Timer für Rasten und Hopfengaben
-- Mehrbenutzer-/Team-Funktion, falls später erforderlich
-- Wasser-pH und Mineral-/Salzwerte
+Ideen für die Zeit nach Version 1 stehen als Einträge in [`BACKLOG.md`](BACKLOG.md).
 
 ---
 
