@@ -8,7 +8,7 @@ Change this file to make the review stricter or more lenient.
 
 - The diff (`gh pr diff`) and the PR description (`gh pr view`).
 - `CLAUDE.md`: the project's rules.
-- `specification.md`, `ui-concept.md`, `architecture.md` and `plan.md` where the diff
+- `specification.md`, `ui-concept.md`, `architecture.md` and `BACKLOG.md` where the diff
   touches what they describe. They are in German.
 - The surrounding code of every changed function, not only the changed lines.
 - The PR title: the PR is squash-merged with it as the commit message, and release-please
@@ -39,7 +39,7 @@ Only these block the merge:
 6. **Broken project rules** from `CLAUDE.md`, for example:
    - text shown to the user not in German, German text in the backend, code or comments not
      in English
-   - a finished step or item not ticked off in `plan.md`
+   - a finished backlog item not moved to `BACKLOG_DONE.md`, or IDs reused
    - code that contradicts `specification.md`, `ui-concept.md` or `architecture.md` without
      changing them in the same PR
 7. **Missing tests** for changed behaviour, or tests weakened, skipped or deleted to get green.

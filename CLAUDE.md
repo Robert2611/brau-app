@@ -7,8 +7,8 @@ step, one Docker container managed by [app-host](https://github.com/Robert2611/a
 - `specification.md`: requirements (German). What the app must do.
 - `ui-concept.md`: screens and how they are used (German).
 - `architecture.md`: how it does it (German). Data model, rules, saving, API.
-- `plan.md`: implementation steps (German). Read it when picking up work; tick off items
-  and steps when they are done, in the same pull request.
+- `plan.md`: how version 1 was built, step by step (German). Finished.
+- `BACKLOG.md`: open work (German), see "Backlog".
 
 Change these files in the same pull request when the code departs from them.
 
@@ -51,6 +51,20 @@ headless shell: the full Chrome handles the login differently).
   `APP_`.
 - Every change of behaviour comes with a test. Browser tests run on the three screens in
   `tests/browser/conftest.py`.
+
+## Backlog
+
+- `BACKLOG.md` holds only open items. Read it when picking up work.
+- `BACKLOG_DONE.md` is the archive of closed items. Don't read it unless you need the
+  history of an item.
+- When you finish an item, move it in the same pull request from `BACKLOG.md` to the top of
+  `BACKLOG_DONE.md`, add `**Erledigt:** <date> in <PR or commit>` and say in a
+  `**Lösung:**` paragraph what was changed.
+- Add new findings to `BACKLOG.md` with the next free ID (`B-xxx`), a "Bereich", a
+  "Priorität" and a "Fertig, wenn" line, and update the next free ID at its top. IDs are
+  never reused.
+- When you work on a GitHub issue, give it a backlog item too, with the issue number in its
+  title (`## B-xxx: <title> (Issue #<n>)`). The PR that resolves it says `Closes #<n>`.
 
 ## Commit messages and versions
 
