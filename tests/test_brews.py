@@ -64,7 +64,7 @@ def test_plan_a_brew(client, path):
 @pytest.mark.parametrize("change", [
     {"name": None}, {"name": " "}, {"brew_date": "gestern"}, {"brew_date": "0202-01-09"}, {"planned_volume_l": -1},
     {"mash_in_at": "09:12"}, {"mash_in_at": "2027-02-30T09:12"}, {"mash_in_at": "2027-01-09T09:12:30"},
-    {"mash_in_at": "0002-01-09T09:12"}, {"iodine_ok": None}, {"status": None}, {"status": "finished"}, {"bottled_on": "2027-13-01"}, {"mash_in_planned_c": 200}, {"yeast_id": "x"}, {"created_at": "2026-01-01"}, {"id": 5}, {"unknown": 1},
+    {"mash_in_at": "0002-01-09T09:12"}, {"iodine_ok": None}, {"status": None}, {"archived": None}, {"status": "finished"}, {"bottled_on": "2027-13-01"}, {"mash_in_planned_c": 200}, {"yeast_id": "x"}, {"created_at": "2026-01-01"}, {"id": 5}, {"unknown": 1},
 ])
 def test_invalid_changes(client, path, change):
     before = client.get(f"/api/{path}").json()
@@ -232,3 +232,11 @@ def test_finished_brew_stays_editable(client, path):
     assert client.get("/api/brews").json()[0]["status"] == "done"
     assert patch(client, path, notes="Schmeckt")["status"] == "done"
     assert patch(client, path, status="open")["status"] == "open"
+
+
+def test_archive_and_bring_back(client, path):
+    assert patch(client, path, archived=True)["archived"] is True
+    assert client.get("/api/brews").json()[0]["archived"] is True
+    # its name is still taken
+    assert post(client, "brews", name="Helles")["name"] == "Helles (2)"
+    assert patch(client, path, archived=False)["archived"] is False

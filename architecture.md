@@ -112,7 +112,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 
 | Anfrage | Zweck |
 |---|---|
-| `GET /api/brews?q=&status=&archived=` | Liste mit Suche und Filter |
+| `GET /api/brews` | Liste aller Sude, auch der archivierten |
 | `POST /api/brews` | leerer Sud |
 | `GET`, `PATCH /api/brews/{id}` | ganzer Sud lesen, Felder ändern |
 | `POST /api/brews/{id}/copy` | Kopie anlegen |
@@ -123,7 +123,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 | `GET /api/app-host/status` | Status aus der Datei von `app-host` |
 | `GET /healthz` | Health-Check, als Einziges ohne Anmeldung |
 
-`GET /api/brews` liefert die Sude ohne Brautag zuerst, dann die neuesten; Suche und Filter kommen mit Schritt 7. Verweist eine Änderung auf eine unbekannte Sorte, antwortet das Backend mit `unknown_reference`.
+`GET /api/brews` liefert die Sude ohne Brautag zuerst, dann die neuesten. Gesucht und gefiltert wird in der Oberfläche, denn die Liste ist klein und ohnehin geladen. Verweist eine Änderung auf eine unbekannte Sorte, antwortet das Backend mit `unknown_reference`.
 
 Archivieren und Zurückholen ist ein `PATCH` von `archived`. Die Listen der Stammdaten enthalten auch die archivierten Einträge. Einen Namen, den es in derselben Liste schon gibt, lehnt das Backend mit `name_taken` ab, ohne auf Groß- und Kleinschreibung zu achten.
 

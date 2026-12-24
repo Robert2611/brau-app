@@ -66,8 +66,8 @@ UI-Konzept, Architektur und dieser Plan sind seit dem 23.12.2026 freigegeben.
 
 ## 7. Suche und Archivieren
 
-- [ ] Startseite mit „Offen“ und „Abgeschlossen“, Suche und Filter
-- [ ] Sude archivieren, archivierte anzeigen und zurückholen
+- [x] Startseite mit „Offen“ und „Abgeschlossen“, Suche und Filter
+- [x] Sude archivieren, archivierte anzeigen und zurückholen
 
 **Fertig, wenn:** jeder Sud über Suche oder Filter auffindbar ist, auch ein archivierter.
 
