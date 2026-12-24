@@ -309,6 +309,20 @@ Weil das Volumen nach dem Kochen heiß gemessen wird, rechnet die App 4 % davon 
 
 ---
 
+# 14. Statistik
+
+Die Statistik vergleicht alle nicht archivierten Sude mit Brautag. Sude ganz ohne Werte erscheinen nicht. Fehlt etwas für eine Kennzahl oder ergibt sie einen unmöglichen (negativen) Wert, steht dort „–“, und der Sud zählt bei dieser Kennzahl nicht mit.
+
+- **Sudhausausbeute** in %, wie in Abschnitt 12.
+- **Verdampfung** in Litern pro Stunde: Volumen vor dem Kochen minus Volumen nach dem Kochen, geteilt durch die Gesamtkochdauer. Beide Volumen gelten so, wie sie heiß gemessen wurden.
+- **Wasser im Malz** in Litern pro kg: Haupt- und Nachguss minus Volumen vor dem Kochen, geteilt durch die Schüttung.
+- **Verlust bis zur Flasche** in Litern: Volumen nach dem Kochen minus tatsächlich abgefüllte Menge.
+- **Vergärungsgrad** (scheinbar) in %, aus °P nach dem Kochen und nach der Gärung, zusätzlich als Durchschnitt je Hefe.
+
+Auch das Volumen vor dem Kochen wird heiß gemessen. Für „Wasser im Malz“ und „Verlust bis zur Flasche“ rechnet die App deshalb 4 % ab.
+
+---
+
 # Spätere Erweiterungen (V2+)
 
 Ideen für die Zeit nach Version 1 stehen als Einträge in [`BACKLOG.md`](BACKLOG.md).
@@ -385,7 +399,6 @@ Einzelheiten: [`ui-concept.md`](ui-concept.md)
 
 - BeerXML
 - sonstige Zutaten
-- Statistiken
 - PDF/CSV-Export
 - Timer
 - Mehrbenutzer

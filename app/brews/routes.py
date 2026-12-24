@@ -83,6 +83,27 @@ def list_brews(settings: Settings = Depends(get_settings)) -> list[dict]:
         return [dict(row) | {"archived": bool(row["archived"])} for row in rows]
 
 
+@router.get("/api/statistics")
+def list_for_statistics(settings: Settings = Depends(get_settings)) -> list[dict]:
+    """What the page needs to compare batches: those with a brew date that aren't archived, the newest first."""
+    with db.read(settings.db_path) as conn:
+        # one transaction, so nothing changes in between
+        conn.execute("BEGIN")
+        brews = conn.execute(
+            """SELECT brews.id, brews.name, brew_date, yeasts.name AS yeast, boil_min, main_water_l, sparge_water_l, actual_volume_l
+            FROM brews LEFT JOIN yeasts ON yeasts.id = yeast_id
+            WHERE brew_date IS NOT NULL AND NOT brews.archived ORDER BY brew_date DESC, brews.id DESC"""
+        ).fetchall()
+        return [
+            dict(brew)
+            | {
+                "malts": [dict(row) for row in conn.execute("SELECT amount_kg FROM brew_malts WHERE brew_id = ?", (brew["id"],))],
+                "measurements": fetch_measurements(conn, brew["id"]),
+            }
+            for brew in brews
+        ]
+
+
 @router.post("/api/brews", status_code=201)
 def create_brew(body: NewBrew, settings: Settings = Depends(get_settings)) -> dict:
     with write(settings) as conn:

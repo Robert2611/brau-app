@@ -36,7 +36,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 ```text
 ┌─────────────────────────────────────────────────┐
-│ Sude    [ Stammdaten ] [ Import ] [ + NEUER SUD ]│
+│ Sude  [Statistik] [Stammdaten] [Import] [+ NEU] │
 │ [ Suche...                 ]       [ Filter ]   │
 │ Offen                                           │
 │   Helles          Brautag 09.01.   [ Kopieren ] │
@@ -177,6 +177,26 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 - Der Nutzer fügt die Adresse eines Rezepts auf maischemalzundmehr.de ein.
 - Für jede unbekannte Sorte wählt er eine vorhandene oder lässt „Neu anlegen“ stehen. Bekannte Sorten werden nicht abgefragt.
 - „Sud anlegen“ öffnet den neuen Sud in „Planen“.
+
+# Statistik
+
+```text
+┌─────────────────────────────────────────────────┐
+│ [ ‹ Sude ]  Statistik                           │
+│ [Ausbeute][Verdampf.][Wasser ][Verlust][Vergär.]│
+│ [ 57,3 % ][ 4,1 l/h ][1,45   ][ 1,8 l ][ 78 %  ]│
+│ 61,0 % Bock, 06.08.2026                         │
+│   Verlaufsdiagramm der gewählten Kennzahl       │
+│ Sud          Ausbeute  Verdampf.  Wasser  …     │
+│  Bock          61,0       5,6      1,21         │
+│  Pale Ale      55,9       2,7      1,45         │
+│ Vergärungsgrad je Hefe                          │
+└─────────────────────────────────────────────────┘
+```
+
+- Oben steht der Durchschnitt jeder Kennzahl. Antippen zeigt ihren Verlauf.
+- Im Diagramm wählt ein Tipp den nächstgelegenen Sud; sein Wert steht darüber. Die gestrichelte Linie ist der Durchschnitt.
+- Die Tabelle beginnt mit dem neuesten Sud. Ein Tipp auf eine Zeile öffnet ihn.
 
 # Stammdaten
 

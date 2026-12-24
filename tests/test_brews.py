@@ -240,3 +240,23 @@ def test_archive_and_bring_back(client, path):
     # its name is still taken
     assert post(client, "brews", name="Helles")["name"] == "Helles (2)"
     assert patch(client, path, archived=False)["archived"] is False
+
+
+def test_statistics(client, path):
+    yeast = post(client, "yeasts", name="W-34/70")
+    patch(client, path, brew_date="2027-01-09", yeast_id=yeast["id"], boil_min=60, main_water_l=18, sparge_water_l=14, actual_volume_l=19)
+    client.post(f"/api/{path}/malts", json={"amount_kg": 4.5})
+    client.patch(f"/api/{path}/measurements/post_boil", json={"plato": 12})
+    other = post(client, "brews", name="Weizen")
+    patch(client, f"brews/{other['id']}", brew_date="2027-02-01")
+    archived = post(client, "brews", name="Alt")
+    patch(client, f"brews/{archived['id']}", brew_date="2027-03-01", archived=True)
+    post(client, "brews", name="Ohne Brautag")
+    first, second = client.get("/api/statistics").json()
+    assert (first["name"], first["yeast"], first["malts"]) == ("Weizen", None, [])
+    empty = {"plato": None, "plato_optical": None, "volume_l": None}
+    assert second == {
+        "id": 1, "name": "Helles", "brew_date": "2027-01-09", "yeast": "W-34/70", "boil_min": 60, "main_water_l": 18, "sparge_water_l": 14,
+        "actual_volume_l": 19, "malts": [{"amount_kg": 4.5}],
+        "measurements": {"pre_boil": empty, "post_boil": empty | {"plato": 12}, "post_fermentation": empty},
+    }
