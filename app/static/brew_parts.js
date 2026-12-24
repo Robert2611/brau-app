@@ -1,5 +1,7 @@
 // Building blocks that several areas of a batch use.
 
+import { bitterness } from "./calculations.js";
+import { formatNumber } from "./fields.js";
 import { repeat } from "./vendor/lit-html/directives/repeat.js";
 import { html } from "./vendor/lit-html/lit-html.js";
 
@@ -9,6 +11,16 @@ const HOP_TYPES = [
   ["whirlpool", "Whirlpool"],
   ["dry_hop", "Dry Hop"],
 ];
+
+// A calculated value. Its line is always there, so nothing moves when the value appears.
+export const result = (label, text) => html`<p class="result" aria-label=${label}>${label}: <strong>${text ?? "–"}</strong></p>`;
+
+export const rounded = (value, digits) => formatNumber(value.toFixed(digits));
+
+function bitternessText(brew) {
+  const value = bitterness(brew);
+  return value && `${rounded(value.ibu, 0)} IBU${value.planned ? " (geplant)" : ""}`;
+}
 
 // brew: the data of the batch; page: see brew_page.js
 export function brewParts(brew, page) {
@@ -46,7 +58,7 @@ export function brewParts(brew, page) {
     <button @click=${(event) => page.addRow(key, event.currentTarget)}>${add}</button>
   `;
 
-  const hops = () => rows("hops", "Hopfen", "+ Hopfen", (row) => page.nameOf("hops", row.hop_id) ?? "Hopfen", (row, _index, remove) => html`
+  const hops = () => html`${rows("hops", "Hopfen", "+ Hopfen", (row) => page.nameOf("hops", row.hop_id) ?? "Hopfen", (row, _index, remove) => html`
     ${variety("hops", "Hopfensorte", "hop_id", row, page.rowPath("hops", row))}
     <choice-field label="Art" field="type" required .choices=${HOP_TYPES} .path=${page.rowPath("hops", row)} .value=${row.type}></choice-field>
     ${remove}
@@ -54,7 +66,8 @@ export function brewParts(brew, page) {
     ${rowNumber("hops", row, "Menge", "amount_g", "g", 100000)}
     ${rowNumber("hops", row, "Alphasäure", "alpha_pct", "% α", 100)}
     ${rowNumber("hops", row, "Zeit", "time_min", "min", 100000)}
-  `);
+  `)}
+  ${result("Bittere", bitternessText(brew))}`;
 
   const water = () => html`
     <div class="fields">

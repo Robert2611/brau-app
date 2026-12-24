@@ -1,6 +1,7 @@
 // The area "Kochen" of a batch: measurements before and after, boil and hops.
 
-import { brewParts } from "./brew_parts.js";
+import { brewParts, result, rounded } from "./brew_parts.js";
+import { efficiency } from "./calculations.js";
 import { now, today } from "./fields.js";
 import { html } from "./vendor/lit-html/lit-html.js";
 
@@ -8,6 +9,8 @@ import { html } from "./vendor/lit-html/lit-html.js";
 export function boilTemplate(brew, page) {
   const { path } = page;
   const { number, labelled, hops, measurement } = brewParts(brew, page);
+
+  const share = efficiency(brew);
 
   return html`
     <div class="area">
@@ -21,7 +24,9 @@ export function boilTemplate(brew, page) {
       </div>
       <h2>Hopfen</h2>
       ${hops()}
-      <section aria-label="Nach dem Kochen"><h2>Nach dem Kochen</h2>${measurement("post_boil")}</section>
+      <section aria-label="Nach dem Kochen"><h2>Nach dem Kochen</h2>${measurement("post_boil")}
+        ${result("Sudhausausbeute", share === null ? null : `${rounded(share, 1)} %`)}
+      </section>
     </div>
   `;
 }

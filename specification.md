@@ -134,9 +134,9 @@ Jede Hopfengabe enthält:
   - Dry Hop
 - Alphasäure in %
 
-Für die spätere IBU-Berechnung ist bei Kochhopfen ausschließlich die Kochdauer relevant.
+Für die Berechnung der Bittere (Abschnitt 12) ist bei Kochhopfen ausschließlich die Kochdauer relevant.
 
-Bei nicht kochenden Hopfengaben dient der Zeitpunkt ausschließlich der Dokumentation und späteren Reproduzierbarkeit. Für solche Gaben kann beispielsweise `0 min` verwendet werden.
+Bei allen anderen Hopfengaben dient der Zeitpunkt ausschließlich der Dokumentation und späteren Reproduzierbarkeit. Für solche Gaben kann beispielsweise `0 min` verwendet werden.
 
 Wenn sich die tatsächlich verwendete Menge oder Alphasäure gegenüber einem ursprünglich übernommenen Wert unterscheidet, wird der Wert des Suds direkt angepasst. Es gibt keine getrennten Plan- und Istwerte.
 
@@ -218,11 +218,11 @@ Optional:
 
 Es wird nicht die Dichte selbst gespeichert, sondern direkt der Wert in **Grad Plato (°P)**.
 
-Der aus der Dichte bestimmte °P-Wert ist der für spätere Berechnungen maßgebliche Wert.
+Der aus der Dichte bestimmte °P-Wert ist der für Berechnungen maßgebliche Wert.
 
-Ein zusätzlich erfasster optisch bestimmter °P-Wert dient ausschließlich als zusätzliche Information bzw. Vergleichswert und wird nicht für Berechnungen verwendet.
+Der optisch bestimmte °P-Wert ist ein Vergleichswert. Für Berechnungen wird er nur verwendet, wenn der Wert aus der Dichte fehlt. Eingetragen wird er so, wie er abgelesen wird, auch nach der Gärung.
 
-Die Messwerte nach der Gärung werden unter anderem für eine spätere Berechnung des Alkoholgehalts benötigt.
+Das Volumen nach dem Kochen wird an der heißen Würze gemessen.
 
 ---
 
@@ -280,6 +280,20 @@ Die Detailansicht zeigt sämtliche für den Sud gespeicherten Daten.
 Sude können gesucht und gefiltert werden.
 
 Eine separate Rezeptsuche ist nicht vorgesehen.
+
+---
+
+# 12. Berechnungen
+
+Berechnete Werte werden nur angezeigt, nicht gespeichert. Fehlt etwas dafür, steht dort „–“.
+
+Für die Würze zählt immer der genauere Wert aus der Dichte. Fehlt er, gilt der optische. Nach der Gärung misst man optisch wegen des Alkohols zu viel; das korrigiert die App mit der linearen Formel von Terrill.
+
+- **Alkoholgehalt** in % vol nach Balling, aus °P nach dem Kochen und nach der Gärung. Der Zucker in der Flasche zählt mit (0,51 g Alkohol je Gramm) und wird zusätzlich einzeln genannt.
+- **Bittere** in IBU nach Tinseth, aus Menge, Alphasäure und Kochdauer. Vorderwürzehopfen zählt mit der Gesamtkochdauer, Whirlpool und Dry Hop zählen nicht. Solange °P oder Volumen nach dem Kochen fehlen, wird mit 12 °P bzw. der Abfüllmenge gerechnet und der Wert als „geplant“ gekennzeichnet.
+- **Sudhausausbeute** in %, aus Schüttung, °P und Volumen nach dem Kochen.
+
+Weil das Volumen nach dem Kochen heiß gemessen wird, rechnet die App 4 % davon ab.
 
 ---
 
@@ -357,9 +371,6 @@ Einzelheiten: [`ui-concept.md`](ui-concept.md)
 
 # Was V1 bewusst weglässt
 
-- IBU-Berechnung
-- Sudhausausbeute-Berechnung
-- Alkoholberechnung
 - JSON-Import
 - BeerXML
 - sonstige Zutaten

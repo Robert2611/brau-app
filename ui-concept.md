@@ -16,6 +16,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
   - Hoch- und Querformat funktionieren
 - **Mit Tastatur** geht es zügig mit Tab von Feld zu Feld.
 - Das Handy wird nicht eigens berücksichtigt.
+- **Berechnete Werte** stehen als Text bei den Eingaben und ändern sich, sobald ein Feld verlassen wird. Fehlt etwas dafür, steht dort „–“.
 - So einfach wie möglich: wenige Pflichtfelder, keine Eingaben auf Vorrat.
 
 # Ablauf
@@ -137,6 +138,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 - Der geplante Hopfen steht schon da. Abweichungen überschreiben den Wert.
 - „Start“ trägt den Kochbeginn als Uhrzeit ein.
+- Unter dem Hopfen steht die Bittere, hier und in „Planen“, unter den Messwerten nach dem Kochen die Sudhausausbeute.
 - Bei der Auswahl der Hopfensorte stehen die in diesem Sud zuletzt verwendeten Sorten oben.
 
 # Gärung/Abfüllung
@@ -154,6 +156,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 
 - „Heute“ steht neben dem leeren Datumsfeld und trägt das aktuelle Datum ein; es lässt sich ändern.
 - Neben der abgefüllten Menge steht die geplante.
+- Unter der Abfüllung steht der Alkoholgehalt.
 - Notizen sind ein einziges freies Textfeld, auch für Verkostung und Verbesserungen.
 
 # Stammdaten

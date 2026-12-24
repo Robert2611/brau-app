@@ -99,6 +99,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Jedes Feld wird beim Verlassen gespeichert, Notizen zusätzlich nach kurzer Tipppause. Knöpfe, Häkchen und Auswahllisten speichern sofort. Ein Datum wird erst beim Verlassen gespeichert, weil beim Tippen andere gültige Daten entstehen. Einen Speichern-Knopf gibt es nicht.
 - Gesendet wird nur das geänderte Feld (`PATCH`). Sind PC und Surface gleichzeitig offen, überschreiben sie sich so nicht gegenseitig; beim selben Feld gilt die letzte Eingabe.
 - Kommt die Seite wieder in den Vordergrund, lädt sie den aktuellen Stand, sofern nichts Ungespeichertes offen ist (`fresh_data.js`).
+- Alkoholgehalt, Bittere und Sudhausausbeute rechnet die Oberfläche aus dem geladenen Sud aus (`calculations.js`), damit sie auch ohne Verbindung stimmen. Sie werden nicht gespeichert; die Formeln beschreibt `specification.md`, Abschnitt 12.
 - Der Kopf des Suds zeigt „gespeichert“, „speichert …“ oder deutlich „nicht gespeichert“. Bei einem Verbindungsfehler bleibt die Eingabe stehen und wird erneut gesendet; beim Schließen der Seite warnt der Browser.
 - Ungültige Eingaben werden am Feld gemeldet und nicht gespeichert.
 - Die Anzeige „gespeichert“/„nicht gespeichert“ ist immer gleich groß. Sonst würden Knöpfe und Reiter verrutschen, während man ein Feld durch Antippen von etwas anderem verlässt.
