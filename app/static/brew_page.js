@@ -1,6 +1,7 @@
 // The page of one batch: the head and the four areas.
 
 import { boilTemplate } from "./boil_area.js";
+import { copyBrew } from "./copy_brew.js";
 import { fermentationTemplate } from "./fermentation_area.js";
 import { formatDate, today } from "./fields.js";
 import { keepFresh } from "./fresh_data.js";
@@ -43,6 +44,7 @@ export function showBrewPage(root, id, area) {
   let brew = null; // null until loaded
   let varieties = null; // {hops, malts, yeasts}
   let error = null;
+  let copying = false;
 
   const data = keepFresh(
     async (get) => {
@@ -173,6 +175,20 @@ export function showBrewPage(root, id, area) {
     draw();
   }
 
+  function copy() {
+    copying = true;
+    draw();
+    copyBrew(id, {
+      onDone: (created) => {
+        if (active) location.hash = `#/brews/${created.id}`;
+      },
+      onError: (problem) => {
+        copying = false;
+        fail(problem);
+      },
+    });
+  }
+
   function areaTemplate() {
     if (area === "plan") return planTemplate(brew, page);
     if (area === "mash") return mashTemplate(brew, page);
@@ -202,7 +218,8 @@ export function showBrewPage(root, id, area) {
           <h1>${brew?.name ?? "Sud"}</h1>
           ${brew?.brew_date ? html`<span class="brew-day">Brautag ${formatDate(brew.brew_date)}</span>` : nothing}
           <save-state></save-state>
-          ${brew ? html`<choice-field class="status" label="Status" field="status" required .choices=${STATUS} .path=${path} .value=${brew.status}></choice-field>` : nothing}
+          ${brew ? html`<choice-field class="status" label="Status" field="status" required .choices=${STATUS} .path=${path} .value=${brew.status}></choice-field>
+            <button ?disabled=${copying} @click=${copy}>Kopieren</button>` : nothing}
         </header>
         ${error ? html`<p class="error" role="alert">${message(error)}</p>` : nothing}
         ${contentTemplate()}

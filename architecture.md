@@ -71,7 +71,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 ## Kopieren
 
 - Läuft in einer Transaktion im Backend. Alle Zeilen sind neu, es bleibt kein Verweis auf das Original.
-- Eine feste Liste nennt die Felder, die übernommen werden. Ein neues Feld wird also erst kopiert, wenn es dort eingetragen ist. Welche das sind, steht in der Spezifikation.
+- Eine feste Liste (`copying.py`) nennt die Felder, die übernommen werden. Ein neues Feld wird also erst kopiert, wenn es dort eingetragen ist. Welche das sind, steht in der Spezifikation. Ein Test verlangt für jede Spalte eine Entscheidung.
 - Notizen, Messwerte, gemessene Rastwerte und Uhrzeiten bleiben leer, der Status ist „offen“.
 
 ## Archivieren statt löschen

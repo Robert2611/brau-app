@@ -65,6 +65,7 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 - Jede Eingabe wird automatisch gespeichert; einen Speichern-Knopf gibt es nicht. Links steht, ob alles gespeichert ist. Klappt es nicht, erscheint deutlich „nicht gespeichert“.
 - Fällt die Verbindung aus, während ein Sud offen ist, geht es in allen Bereichen weiter: Eingaben bleiben sichtbar und werden später gesendet. Neue Zeilen erscheinen erst mit der Verbindung.
 - Sude werden archiviert statt gelöscht.
+- „Kopieren“ legt die Kopie an und öffnet sie gleich in „Planen“.
 - Gibt es Name und Brautag schon, hängt die App „(2)“ an den Namen an.
 
 # Planen

@@ -32,7 +32,7 @@ def test_new_brew_appears_on_the_start_page(app_page):
     app_page.keyboard.press("Tab")
     expect(app_page.get_by_role("heading", name="Helles")).to_be_visible()
     app_page.get_by_role("link", name="‹ Sude").click()
-    expect(app_page.get_by_role("list", name="Offen")).to_have_text(re.compile(r"^\s*Helles\s*noch kein Brautag\s*$"))
+    expect(app_page.get_by_role("list", name="Offen")).to_have_text(re.compile(r"^\s*Helles\s*noch kein Brautag\s*Kopieren\s*$"))
     app_page.get_by_role("link", name="Helles").click()
     leave(app_page.get_by_label("Brautag"), "2027-01-09")
     saved(app_page)

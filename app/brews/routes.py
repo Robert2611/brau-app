@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Path
 from .. import db
 from ..errors import ApiError
 from ..settings import Settings, get_settings
+from .copying import copy_brew
 from .models import BrewChange, Change, HopRow, MaltRow, MashStepRow, MeasurementChange, MeasuringPoint, NewBrew
 from .names import free_name
 
@@ -89,6 +90,12 @@ def create_brew(body: NewBrew, settings: Settings = Depends(get_settings)) -> di
             "INSERT INTO brews (name, created_at, updated_at) VALUES (?, ?, ?)", (free_name(conn, body.name, None), now(), now())
         )
         return fetch_brew(conn, cursor.lastrowid)
+
+
+@router.post("/api/brews/{brew_id}/copy", status_code=201)
+def create_copy(brew_id: Id, settings: Settings = Depends(get_settings)) -> dict:
+    with write(settings) as conn:
+        return fetch_brew(conn, copy_brew(conn, fetch_brew(conn, brew_id), now()))
 
 
 @router.get("/api/brews/{brew_id}")
