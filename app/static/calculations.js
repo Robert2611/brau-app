@@ -62,11 +62,48 @@ export function bitterness(brew) {
   return { ibu, planned: !known(plato, measured) };
 }
 
+// The malt in kg, null while an amount is missing or there is none.
+function maltAmount(brew) {
+  const amounts = brew.malts.map((malt) => malt.amount_kg);
+  return known(...amounts) ? amounts.reduce((sum, amount) => sum + amount, 0) || null : null;
+}
+
 // Brewhouse efficiency in %: the share of the malt that is extract in the wort after the boil.
 export function efficiency(brew) {
   const plato = wort(brew);
   const volume = brew.measurements.post_boil.volume_l;
-  if (!known(plato, volume, ...brew.malts.map((malt) => malt.amount_kg))) return null;
-  const malt = brew.malts.reduce((sum, { amount_kg: amount }) => sum + amount, 0);
-  return malt === 0 ? null : (volume * HOT_WORT * density(plato) * plato) / malt;
+  const malt = maltAmount(brew);
+  return known(plato, volume, malt) ? (volume * HOT_WORT * density(plato) * plato) / malt : null;
+}
+
+// The values below can't be negative: then something was measured wrong.
+const notNegative = (value) => (value < 0 ? null : value);
+
+// What evaporates in an hour of boiling, in liters of hot wort like both measured volumes.
+export function evaporation(brew) {
+  const before = brew.measurements.pre_boil.volume_l;
+  const after = brew.measurements.post_boil.volume_l;
+  if (!known(before, after) || !brew.boil_min) return null;
+  return notNegative((before - after) / (brew.boil_min / 60));
+}
+
+// Liters of water that stay in one kg of malt.
+export function waterInMalt(brew) {
+  const volume = brew.measurements.pre_boil.volume_l;
+  const malt = maltAmount(brew);
+  if (!known(brew.main_water_l, brew.sparge_water_l, volume, malt)) return null;
+  return notNegative((brew.main_water_l + brew.sparge_water_l - volume * HOT_WORT) / malt);
+}
+
+// Liters lost between the boil and the bottles.
+export function lossToBottle(brew) {
+  const volume = brew.measurements.post_boil.volume_l;
+  return known(volume, brew.actual_volume_l) ? notNegative(volume * HOT_WORT - brew.actual_volume_l) : null;
+}
+
+// Apparent attenuation in %.
+export function attenuation(brew) {
+  const before = wort(brew);
+  const after = apparentExtract(brew);
+  return known(before, after) && before > 0 ? notNegative(((before - after) / before) * 100) : null;
 }

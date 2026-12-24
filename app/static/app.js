@@ -5,6 +5,7 @@ import { warnAboutInvalid } from "./fields.js";
 import { showImportPage } from "./import_page.js";
 import { MASTER_DATA_KINDS, showMasterDataPage } from "./master_data_page.js";
 import { showStartPage } from "./start_page.js";
+import { showStatisticsPage } from "./statistics_page.js";
 
 const main = document.querySelector("main");
 let endPage = () => {};
@@ -31,6 +32,7 @@ function route() {
     brewPage = showBrewPage(root, name, brewArea);
     endPage = brewPage.end;
   } else if (area === "import") endPage = showImportPage(root);
+  else if (area === "statistics") endPage = showStatisticsPage(root);
   else endPage = showStartPage(root);
 }
 

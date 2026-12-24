@@ -128,6 +128,7 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 | `PATCH`, `DELETE /api/brews/{id}/malts/{row}` usw. | Zeile ändern oder entfernen |
 | `PATCH /api/brews/{id}/measurements/{point}` | Messwerte eines Messpunkts; `GET` des Suds liefert alle drei unter `measurements` |
 | `GET`, `POST /api/hops`, `/malts`, `/yeasts`; `PATCH …/{id}` | Stammdaten |
+| `GET /api/statistics` | Werte aller nicht archivierten Sude mit Brautag; die Kennzahlen rechnet die Oberfläche aus (`calculations.js`) |
 | `GET /api/recipe?address=` | Rezept von maischemalzundmehr.de lesen, ändert nichts |
 | `POST /api/recipe` | Sud aus einem Rezept anlegen, samt fehlenden Sorten |
 | `GET /api/app-host/status` | Status aus der Datei von `app-host` |

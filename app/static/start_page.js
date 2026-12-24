@@ -147,9 +147,12 @@ export function showStartPage(root) {
         <header>
           <h1>Sude</h1>
           <save-state class="problems-only"></save-state>
-          <nav><a class="button" href="#/master-data/hops">Stammdaten</a></nav>
-          <a class="button" href="#/import">Import</a>
-          <button class="primary" ?disabled=${creating} @click=${create}>+ Neuer Sud</button>
+          <nav>
+            <a class="button" href="#/statistics">Statistik</a>
+            <a class="button" href="#/master-data/hops">Stammdaten</a>
+            <a class="button" href="#/import">Import</a>
+            <button class="primary" ?disabled=${creating} @click=${create}>+ Neuer Sud</button>
+          </nav>
         </header>
         ${error ? html`<p class="error" role="alert">${message(error)}</p>` : nothing}
         ${contentTemplate()}

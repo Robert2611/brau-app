@@ -12,9 +12,10 @@ NOTHING = {"plato": None, "plato_optical": None, "volume_l": None}
 
 def calculate(page, name, **values):
     """Calls a function of calculations.js with a batch that has these values."""
-    measurements = {"post_boil": NOTHING | values.pop("post_boil", {}), "post_fermentation": NOTHING | values.pop("post_fermentation", {})}
+    measurements = {point: NOTHING | values.pop(point, {}) for point in ("pre_boil", "post_boil", "post_fermentation")}
     brew = {
-        "planned_volume_l": None, "boil_min": None, "sugar_g_per_bottle": None, "bottle_size_l": 0.5, "malts": [], "hops": [],
+        "planned_volume_l": None, "boil_min": None, "sugar_g_per_bottle": None, "bottle_size_l": 0.5, "main_water_l": None, "sparge_water_l": None,
+        "actual_volume_l": None, "malts": [], "hops": [],
     } | values | {"measurements": measurements}
     return page.evaluate("async ([name, brew]) => (await import('/calculations.js'))[name](brew)", [name, brew])
 
@@ -97,6 +98,29 @@ def test_efficiency(calc):
     assert efficiency(4, 0.5) == pytest.approx(59.0, abs=0.1)
     for missing in [efficiency(), efficiency(0), efficiency(4, None), efficiency(4, plato=None), efficiency(4, volume_l=None)]:
         assert missing is None
+
+
+def test_values_of_the_equipment(calc):
+    brew = {
+        "malts": [{"amount_kg": 4.5}], "boil_min": 90, "main_water_l": 18, "sparge_water_l": 14, "actual_volume_l": 19,
+        "pre_boil": {"volume_l": 26}, "post_boil": {"volume_l": 22, "plato": 12}, "post_fermentation": {"plato": 2.5},
+    }
+    # 26 l hot are 24.96 l cold, 22 l hot are 21.12 l cold
+    for name, expected, needed in [
+        ("evaporation", 4 / 1.5, ["boil_min", "pre_boil", "post_boil"]),
+        ("waterInMalt", (32 - 24.96) / 4.5, ["malts", "main_water_l", "sparge_water_l", "pre_boil"]),
+        ("lossToBottle", 2.12, ["actual_volume_l", "post_boil"]),
+        ("attenuation", 9.5 / 12 * 100, ["post_boil", "post_fermentation"]),
+    ]:
+        assert calc(name, **brew) == pytest.approx(expected)
+        for key in needed:
+            assert calc(name, **{other: value for other, value in brew.items() if other != key}) is None
+    # impossible values
+    assert calc("evaporation", **brew | {"boil_min": 0}) is None
+    assert calc("evaporation", **brew | {"pre_boil": {"volume_l": 20}}) is None
+    assert calc("waterInMalt", **brew | {"main_water_l": 1}) is None
+    assert calc("lossToBottle", **brew | {"actual_volume_l": 30}) is None
+    assert calc("attenuation", **brew | {"post_fermentation": {"plato": 13}}) is None
 
 
 def test_values_follow_the_input(app_page, api, planned, page_errors):  # noqa: F811

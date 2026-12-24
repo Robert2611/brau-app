@@ -3,7 +3,7 @@
 Hier stehen nur offene Einträge. Ist einer erledigt, wandert er nach
 [`BACKLOG_DONE.md`](BACKLOG_DONE.md), mit Datum und Pull Request oder Commit.
 Neue Einträge bekommen die nächste freie ID; IDs werden nie wiederverwendet.
-Die nächste freie ID ist B-015.
+Die nächste freie ID ist B-016.
 
 Was für Version 1 gebaut wurde, steht in [`plan.md`](plan.md).
 
@@ -65,11 +65,6 @@ eventuell Wasser-pH und Mineralwerte.
 
 **Fertig, wenn:** ein Sud solche Zutaten enthält und sie mitkopiert werden.
 
-## B-010: Statistiken über mehrere Sude
-**Bereich:** Auswertung · **Priorität:** offen
-
-**Fertig, wenn:** geklärt ist, welche Fragen beantwortet werden sollen, und die Auswertung sie beantwortet.
-
 ## B-011: Einzelnen Sud exportieren
 **Bereich:** Export · **Priorität:** offen
 
@@ -99,3 +94,13 @@ Zum Beispiel BeerXML oder eine JSON-Datei von maischemalzundmehr.de, falls der
 Import über die Adresse einmal nicht mehr geht.
 
 **Fertig, wenn:** aus einer solchen Datei ein geplanter Sud entsteht.
+
+## B-015: Malz- und Wassermenge vorschlagen
+**Bereich:** Planen · **Priorität:** offen · **Braucht:** einige erfasste Sude
+
+Aus Abfüllmenge und gewünschter Stammwürze zurückrechnen, mit den eigenen
+Durchschnittswerten der Statistik (Ausbeute, Verdampfung, Wasser im Malz,
+Verlust bis zur Flasche). Zu klären: wo die gewünschte Stammwürze eingetragen
+wird, und wie sich Haupt- und Nachguss aufteilen.
+
+**Fertig, wenn:** die App beim Planen Malz- und Wassermenge vorschlägt.

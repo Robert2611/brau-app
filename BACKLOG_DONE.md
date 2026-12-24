@@ -5,6 +5,16 @@ zuerst. Für die Arbeit an offenen Einträgen muss man es nicht lesen.
 
 Die Schritte 1 bis 7 von Version 1 stehen in [`plan.md`](plan.md).
 
+## B-010: Statistiken über mehrere Sude
+**Bereich:** Auswertung · **Priorität:** offen
+**Erledigt:** 2026-12-24 in PR #15
+
+**Lösung:** Seite „Statistik“ mit Sudhausausbeute, Verdampfung, Wasser im Malz,
+Verlust bis zur Flasche und Vergärungsgrad: Durchschnitt, Verlauf und Tabelle,
+dazu der Vergärungsgrad je Hefe. Mengenvorschläge aus diesen Werten sind B-015.
+
+**Fertig, wenn:** geklärt ist, welche Fragen beantwortet werden sollen, und die Auswertung sie beantwortet.
+
 ## B-008: Rezepte importieren
 **Bereich:** Import · **Priorität:** offen
 **Erledigt:** 2026-12-24 in PR #14
