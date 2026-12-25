@@ -15,6 +15,8 @@ BREW_FIELDS = (
     "boil_min",
     "sugar_g_per_bottle",
     "bottle_size_l",
+    "description",
+    "label_name",
 )
 ROW_FIELDS = {
     "brew_malts": ("position", "malt_id", "amount_kg"),

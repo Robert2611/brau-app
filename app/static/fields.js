@@ -8,6 +8,8 @@
 //   <time-field label="Ende" .day=${"2027-01-09"} .after=${"2027-01-09T09:30"} …></time-field>
 //   <notes-field label="Notizen" …></notes-field>
 //
+// Texts can have a maxlength and a .placeholder.
+//
 // A saved field sends "saved" with the answer of the backend (event.detail).
 
 import { request } from "./api.js";
@@ -22,6 +24,7 @@ class SavingField extends HTMLElement {
   #value = null; // what the backend has or is about to get
   #saved = null; // what the backend has
   #error;
+  #placeholder = "";
   input;
 
   connectedCallback() {
@@ -41,6 +44,17 @@ class SavingField extends HTMLElement {
     }
     this.append(this.#error);
     this.input.value = this.format(this.#value);
+    this.placeholder = this.#placeholder;
+  }
+
+  get placeholder() {
+    return this.#placeholder;
+  }
+
+  set placeholder(text) {
+    this.#placeholder = text;
+    if (this.input && text) this.input.placeholder = text;
+    else this.input?.removeAttribute("placeholder");
   }
 
   // Enters a value like the user would, for a button next to the field.
@@ -143,7 +157,7 @@ class TextField extends SavingField {
   createInput() {
     const input = document.createElement("input");
     input.type = "text";
-    input.maxLength = 100;
+    input.maxLength = this.getAttribute("maxlength") ?? 100;
     input.autocomplete = "off";
     return input;
   }
@@ -451,7 +465,7 @@ class NotesField extends SavingField {
 
   createInput() {
     const input = document.createElement("textarea");
-    input.maxLength = 20000;
+    input.maxLength = this.getAttribute("maxlength") ?? 20000;
     input.rows = 4;
     input.addEventListener("input", () => {
       clearTimeout(this.#timer);

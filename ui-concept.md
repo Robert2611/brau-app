@@ -27,8 +27,9 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 | **Maischen** | Brautag | gemessene Temperaturen und Dauern der Rasten, Jodprobe |
 | **Kochen** | Brautag | °P und Volumen davor und danach, Hopfen prüfen und bei Bedarf ändern |
 | **Gärung/Abfüllung** | danach | Gärung, °P nach der Gärung, Abfüllung, Zucker |
+| **Etiketten** | nach dem Abfüllen | Beschreibung, Vorschau, Bogen drucken |
 
-- Zwischen den vier Bereichen eines Suds kann man jederzeit wechseln.
+- Zwischen den fünf Bereichen eines Suds kann man jederzeit wechseln.
 - Beim Öffnen erscheint der passende Bereich: ohne Brautag oder davor „Planen“, am Brautag „Maischen“, danach „Gärung/Abfüllung“.
 - Dieselben Werte (z. B. Hopfen, Hefe, Wasser, Notizen) können in mehreren Bereichen stehen. Es ist immer derselbe Wert.
 
@@ -59,9 +60,10 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 ┌─────────────────────────────────────────────────┐
 │ ‹ Sude   Helles    Brautag 09.01.   [ offen ▾ ] │
 │ gespeichert          [ Kopieren ] [ Archivieren ]│
-├──────────┬──────────┬──────────┬────────────────┤
-│ PLANEN   │ Maischen │ Kochen   │ Gärung/Abf.    │
-└──────────┴──────────┴──────────┴────────────────┘
+├────────┬──────────┬────────┬─────────┬──────────┤
+│ PLANEN │ Maischen │ Kochen │ Gärung/ │ Etiket-  │
+│        │          │        │ Abfüll. │ ten      │
+└────────┴──────────┴────────┴─────────┴──────────┘
 ```
 
 - Jede Eingabe wird automatisch gespeichert; einen Speichern-Knopf gibt es nicht. Links steht, ob alles gespeichert ist. Klappt es nicht, erscheint deutlich „nicht gespeichert“.
@@ -158,6 +160,27 @@ Wie die Oberfläche aufgebaut ist und wie sie bedient wird. Was die App fachlich
 - Neben der abgefüllten Menge steht die geplante.
 - Unter der Abfüllung steht der Alkoholgehalt.
 - Notizen sind ein einziges freies Textfeld, auch für Verkostung und Verbesserungen.
+
+# Etiketten
+
+```text
+┌─────────────────────────────────────────────────┐
+│ Etikettenname              [ BOGEN DRUCKEN ]    │
+│ [ Export               ]   ┌─────────┐          │
+│ Beschreibung               │ Emblem  │          │
+│ [                      ]   │ Export  │          │
+│ noch 18 Zeichen            └─────────┘          │
+│ Malz, Hopfen, Hefe         ┌──────────────┐     │
+│ [ Pilsner, Münchner    ]   │ Rückseite    │     │
+│ Alkohol, Stammwürze,       └──────────────┘     │
+│ Bittere [ 5,7 % vol    ]   Bittere fehlt: …     │
+└─────────────────────────────────────────────────┘
+```
+
+- Leere Felder zeigen in Grau, was die App selbst einsetzt. Eine eigene Eingabe ersetzt es, nur auf dem Etikett.
+- Die Vorschau zeigt beide Etiketten in Originalgröße, genau wie sie gedruckt werden. Darunter steht, was fehlt.
+- Passt etwas nicht, steht über der Vorschau, was zu lang ist, und der Knopf ist gesperrt.
+- „Bogen drucken“ öffnet den Druckdialog mit einem vollen Bogen. Wie viele Bögen es werden, stellt man dort ein.
 
 # Import
 

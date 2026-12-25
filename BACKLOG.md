@@ -3,7 +3,7 @@
 Hier stehen nur offene Einträge. Ist einer erledigt, wandert er nach
 [`BACKLOG_DONE.md`](BACKLOG_DONE.md), mit Datum und Pull Request oder Commit.
 Neue Einträge bekommen die nächste freie ID; IDs werden nie wiederverwendet.
-Die nächste freie ID ist B-016.
+Die nächste freie ID ist B-018.
 
 Was für Version 1 gebaut wurde, steht in [`plan.md`](plan.md).
 
@@ -104,3 +104,14 @@ Verlust bis zur Flasche). Zu klären: wo die gewünschte Stammwürze eingetragen
 wird, und wie sich Haupt- und Nachguss aufteilen.
 
 **Fertig, wenn:** die App beim Planen Malz- und Wassermenge vorschlägt.
+
+## B-017: Druckprobe der Etiketten
+**Bereich:** Etiketten · **Priorität:** hoch · **Braucht:** den Nutzer, Drucker und einen HERMA-Bogen
+
+Die Ränder des Bogens sind nur gerechnet (links 4,65 mm, oben 13,1 mm). Einen Bogen
+auf Normalpapier mit 100 % Skalierung drucken und gegen einen HERMA-Bogen halten.
+Danach mit echten Etiketten prüfen:
+- Verläuft die Tinte bei Kondenswasser?
+- Lassen sich die Etiketten von der Flasche ablösen?
+
+**Fertig, wenn:** die Etiketten auf dem echten Bogen richtig sitzen und auf der Flasche halten.

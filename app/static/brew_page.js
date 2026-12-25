@@ -1,10 +1,11 @@
-// The page of one batch: the head and the four areas.
+// The page of one batch: the head and the five areas.
 
 import { boilTemplate } from "./boil_area.js";
 import { copyBrew } from "./copy_brew.js";
 import { fermentationTemplate } from "./fermentation_area.js";
 import { formatDate, today } from "./fields.js";
 import { keepFresh } from "./fresh_data.js";
+import { labelsTemplate } from "./labels_area.js";
 import { mashTemplate } from "./mash_area.js";
 import { message } from "./messages.js";
 import { planTemplate } from "./plan_area.js";
@@ -18,6 +19,7 @@ const TITLES = {
   mash: "Maischen",
   boil: "Kochen",
   fermentation: "Gärung/Abfüllung",
+  labels: "Etiketten",
 };
 
 export const AREAS = Object.keys(TITLES);
@@ -193,6 +195,7 @@ export function showBrewPage(root, id, area) {
     if (area === "plan") return planTemplate(brew, page);
     if (area === "mash") return mashTemplate(brew, page);
     if (area === "boil") return boilTemplate(brew, page);
+    if (area === "labels") return labelsTemplate(brew, page);
     return fermentationTemplate(brew, page);
   }
 

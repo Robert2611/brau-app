@@ -65,6 +65,7 @@ Kopiert werden insbesondere:
 - geplante Einmaischtemperatur und Maischerasten mit geplanter Temperatur und Dauer
 - Gesamtkochdauer
 - Zucker pro Flasche und Flaschengröße
+- Beschreibung und Etikettenname
 
 Nicht als Messergebnis übernommen werden:
 
@@ -74,6 +75,7 @@ Nicht als Messergebnis übernommen werden:
 - Gärbeginn, Gärtemperatur und Abfülldatum
 - tatsächliche Abfüllmenge
 - Notizen
+- die übrigen eigenen Texte für das Etikett
 - Status
 - Brautag des ursprünglichen Suds
 
@@ -320,6 +322,22 @@ Die Statistik vergleicht alle nicht archivierten Sude mit Brautag. Sude ganz ohn
 - **Vergärungsgrad** (scheinbar) in %, aus °P nach dem Kochen und nach der Gärung, zusätzlich als Durchschnitt je Hefe.
 
 Auch das Volumen vor dem Kochen wird heiß gemessen. Für „Wasser im Malz“ und „Verlust bis zur Flasche“ rechnet die App deshalb 4 % ab.
+
+---
+
+# 15. Etiketten
+
+Aus einem Sud entstehen zwei Etiketten je Flasche, gedruckt über den Druckdialog des Browsers.
+
+- **Bogen:** A4 mit 8 Etiketten zu 99,1 × 67,7 mm (2 Spalten, 4 Reihen). Eine Reihe ist eine Flasche: links die Vorderseite, rechts die Rückseite. Die App druckt immer einen vollen Bogen für vier Flaschen; die Zahl der Bögen wählt der Nutzer im Druckdialog.
+- **Vorderseite** (hochkant): Emblem, „Bossel Bier“, Name, Monat und Jahr des Brautags.
+- **Rückseite** (quer): Beschreibung, Malz, Hopfen, Hefe, darunter Alkohol, Stammwürze und Bittere.
+- **Name:** ohne den Zusatz „ (2)“, je nach Länge in einer Zeile oder kleiner auf bis zu drei Zeilen. Statt des Namens kann ein eigener Etikettenname eingetragen werden.
+- **Beschreibung:** schreibt der Nutzer selbst, höchstens 120 Zeichen und vier Zeilen.
+- **Zutaten:** jede Sorte einmal, nach Menge sortiert, ohne Mengen. „Malz“ als eigenes Wort am Ende entfällt. Wird es eng, verkleinert die App die Schrift von 3,8 bis auf 3,2 mm.
+- **Werte:** nur gemessene oder aus Messwerten berechnete (Abschnitt 12), also keine „geplante“ Bittere. Was fehlt, entfällt, und die Vorschau sagt, warum.
+- Jede Zutatenzeile und jeder Wert lässt sich nur für das Etikett durch einen eigenen Text ersetzen, z. B. „ca. 5,7 % vol“.
+- Abgeschnitten wird nie etwas. Passt etwas nicht, nennt die Vorschau es, und gedruckt werden kann erst, wenn alles passt.
 
 ---
 

@@ -10,6 +10,9 @@ NAME_LENGTH = 100
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_LENGTH)]
 Notes = Annotated[str, StringConstraints(max_length=20_000)]
+LabelText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+# not stripped: it is saved while it is typed
+Description = Annotated[str, StringConstraints(max_length=300)]
 Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2999, 12, 31))]
 
 
@@ -67,6 +70,14 @@ class BrewChange(Change):
     sugar_g_per_bottle: Grams | None = None
     bottle_size_l: Liters | None = None
     notes: Notes | None = None
+    description: Description | None = None
+    label_name: Name | None = None
+    label_malts: LabelText | None = None
+    label_hops: LabelText | None = None
+    label_yeast: LabelText | None = None
+    label_alcohol: LabelText | None = None
+    label_plato: LabelText | None = None
+    label_bitterness: LabelText | None = None
 
 
 class MaltRow(Change):

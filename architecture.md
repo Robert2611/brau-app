@@ -52,6 +52,7 @@ Felder von `brews`:
 - **Maischen:** `mash_in_planned_c`, `mash_in_measured_c`, `mash_in_at`, `iodine_ok`
 - **Kochen:** `boil_min`, `boil_started_at`
 - **Gärung und Abfüllung:** `fermentation_start`, `fermentation_temp_c`, `planned_volume_l`, `actual_volume_l`, `bottled_on`, `sugar_g_per_bottle`, `bottle_size_l` (Vorgabe 0,5)
+- **Etikett:** `description`, `label_name`, `label_malts`, `label_hops`, `label_yeast`, `label_alcohol`, `label_plato`, `label_bitterness`; leer heißt, die App setzt den Text selbst ein
 
 Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe/Berlin). Das Datum gehört dazu, damit eine Dauer auch über Mitternacht stimmt.
 
@@ -100,6 +101,13 @@ Datumsfelder sind `YYYY-MM-DD`, Uhrzeiten `YYYY-MM-DDTHH:MM` in Ortszeit (Europe
 - Was der Sud nicht aufnehmen kann, liefert das Backend unter `details`; die Oberfläche macht daraus den deutschen Text der Notizen.
 
 ---
+
+## Etiketten
+
+- `label_content.js` stellt die Texte zusammen, `bottle_labels.js` passt sie ein und druckt.
+- Die Schriftgrößen werden in festen Stufen durchprobiert und im Browser gemessen. Vorschau und Bogen haben dieselben Maße in mm und dieselben Größen, brechen also gleich um.
+- Der Bogen und die Regel `@page` (A4 ohne Rand) sind nur in der Seite, solange der Bereich offen ist. Andere Seiten werden normal gedruckt.
+- Schrift (Vollkorn) und Emblem liefert die App mit und lädt sie beim Start, damit die Etiketten auch ohne Verbindung gehen.
 
 # Automatisches Speichern
 

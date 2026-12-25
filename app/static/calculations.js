@@ -13,14 +13,14 @@ const density = (plato) => 1 + plato / (258.6 - (227.1 * plato) / 258.2);
 const platoOf = (gravity) => (258.6 * (gravity - 1)) / (1 + (227.1 / 258.2) * (gravity - 1));
 
 // The wort after the boil in °P. The density is more accurate, the optical value only a substitute.
-function wort(brew) {
+export function wort(brew) {
   const { plato, plato_optical: optical } = brew.measurements.post_boil;
   return plato ?? optical;
 }
 
 // The apparent extract after fermentation in °P. The alcohol raises the optical
 // value, which Terrill's linear formula corrects with the optical value before.
-function apparentExtract(brew) {
+export function apparentExtract(brew) {
   const { plato, plato_optical: optical } = brew.measurements.post_fermentation;
   const before = brew.measurements.post_boil.plato_optical ?? wort(brew);
   if (plato !== null || !known(optical, before)) return plato;

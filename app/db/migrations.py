@@ -99,9 +99,17 @@ def _measurements(conn: sqlite3.Connection) -> None:
     )
 
 
+def _labels(conn: sqlite3.Connection) -> None:
+    # texts for the bottle labels; label_* replace what the app would print
+    for column in (
+        "description", "label_name", "label_malts", "label_hops", "label_yeast", "label_alcohol", "label_plato", "label_bitterness",
+    ):
+        conn.execute(f"ALTER TABLE brews ADD COLUMN {column} TEXT")
+
+
 # Migration n is MIGRATIONS[n - 1]. Use conn.execute(), not executescript():
 # that would commit in the middle.
-MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data, _brews, _measurements]
+MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [_master_data, _brews, _measurements, _labels]
 
 
 class DatabaseTooNew(RuntimeError):
