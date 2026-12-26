@@ -5,6 +5,18 @@ zuerst. Für die Arbeit an offenen Einträgen muss man es nicht lesen.
 
 Die Schritte 1 bis 7 von Version 1 stehen in [`plan.md`](plan.md).
 
+## B-016: Flaschenetiketten drucken
+**Bereich:** Etiketten · **Priorität:** mittel
+**Erledigt:** 2026-12-25 in PR #16
+
+Aus einem Sud direkt Etiketten für Vorder- und Rückseite der Flasche drucken.
+
+**Lösung:** Fünfter Bereich „Etiketten“ im Sud mit eigenen Texten, Vorschau in
+Originalgröße und Druck eines vollen Bogens für vier Flaschen. Die Zahl der Bögen
+wählt der Nutzer im Druckdialog. Die Druckprobe auf echten Bögen ist B-017.
+
+**Fertig, wenn:** sich aus einem Sud ein Bogen drucken lässt und nichts still abgeschnitten wird.
+
 ## B-010: Statistiken über mehrere Sude
 **Bereich:** Auswertung · **Priorität:** offen
 **Erledigt:** 2026-12-24 in PR #15

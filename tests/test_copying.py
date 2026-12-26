@@ -18,6 +18,8 @@ RULES = {
         "brew_date": EMPTY, "status": EMPTY, "archived": EMPTY, "notes": EMPTY, "mash_in_measured_c": EMPTY, "mash_in_at": EMPTY,
         "iodine_ok": EMPTY, "boil_started_at": EMPTY, "fermentation_start": EMPTY, "fermentation_temp_c": EMPTY,
         "actual_volume_l": EMPTY, "bottled_on": EMPTY,
+        "description": COPIED, "label_name": COPIED, "label_malts": EMPTY, "label_hops": EMPTY, "label_yeast": EMPTY,
+        "label_alcohol": EMPTY, "label_plato": EMPTY, "label_bitterness": EMPTY,
     },
     "brew_malts": {"id": NEW, "brew_id": NEW, "position": COPIED, "malt_id": COPIED, "amount_kg": COPIED},
     "brew_hops": {
@@ -48,7 +50,8 @@ def full(client, settings):
         client, path, brew_date="2027-01-09", status="done", notes="n", yeast_id=yeast, yeast_g=1, main_water_l=2, sparge_water_l=3,
         planned_volume_l=4, mash_in_planned_c=5, mash_in_measured_c=6, mash_in_at="2027-01-09T09:00", iodine_ok=True, boil_min=7,
         boil_started_at="2027-01-09T12:00", fermentation_start="2027-01-10", fermentation_temp_c=8, actual_volume_l=9,
-        bottled_on="2027-01-30", sugar_g_per_bottle=10, bottle_size_l=11,
+        bottled_on="2027-01-30", sugar_g_per_bottle=10, bottle_size_l=11, description="d", label_name="ln", label_malts="lm", label_hops="lh",
+        label_yeast="ly", label_alcohol="la", label_plato="lp", label_bitterness="lb",
     )
     with db.write(settings.db_path) as conn:
         conn.execute("UPDATE brews SET archived = 1")

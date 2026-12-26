@@ -237,3 +237,62 @@ thead th { color: var(--muted); font-size: 0.85rem; vertical-align: bottom; }
 .per-brew tbody tr { cursor: pointer; }
 .per-brew a { display: flex; flex-direction: column; justify-content: center; min-height: var(--touch); color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .per-brew .day { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+
+.labels .labelled { width: 100%; margin-bottom: 12px; }
+.hint { margin: 8px 0; color: var(--muted); font-size: 0.85rem; }
+.label-problems { margin: 8px 0; padding-left: 20px; color: var(--problem); font-weight: 600; }
+.label-missing { margin: 12px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.85rem; }
+.label-preview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.label-preview > * { border-radius: 2mm; background: #d9b98c; }
+
+/* Bottle labels: 67.7 x 99.1 mm, eight on a sheet of A4. Sizes in mm, the same on the screen and on paper. */
+@font-face {
+  font-family: Vollkorn;
+  src: url("vendor/vollkorn/vollkorn-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+}
+.label-front, .label-back {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  color: #1b1b1b;
+  font-family: Vollkorn, serif;
+  print-color-adjust: exact;
+}
+.label-front { width: 67.7mm; height: 99.1mm; padding: 4mm; text-align: center; }
+.label-front img { display: block; width: var(--emblem); aspect-ratio: 228 / 200; margin: 0 auto; }
+.brand { margin-top: 2.5mm; color: #1f4a33; font-size: 6mm; line-height: 1.2; font-weight: 700; }
+.label-name { font-size: var(--name-size); line-height: 1.05; font-weight: 800; text-wrap: balance; }
+.month { margin-top: 1mm; font-size: 4.8mm; line-height: 1.2; font-weight: 600; }
+.label-back { width: 99.1mm; height: 67.7mm; padding: 5mm 8mm; }
+.label-back .label-inner { display: flex; flex-direction: column; gap: 3mm; }
+.description { color: #1f4a33; font-size: 5mm; line-height: 1.25; font-weight: 700; white-space: pre-line; }
+.ingredients { display: grid; grid-template-columns: minmax(14.5mm, max-content) minmax(0, 1fr); column-gap: 1mm; font-size: var(--ingredient-size); line-height: 1.25; font-weight: 600; }
+.ingredients b { color: #1f4a33; font-weight: 800; }
+.keep { white-space: nowrap; }
+.values {
+  display: flex;
+  justify-content: space-between;
+  gap: 3mm;
+  padding-top: 2.2mm;
+  border-top: 0.6mm solid #1f4a33;
+  color: #1f4a33;
+  font-size: 5mm;
+  line-height: 1.25;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.label-sheet { display: none; }
+@media print {
+  body:has(> .label-sheet) { display: block; max-width: none; min-height: 0; padding: 0; background: none; }
+  body:has(> .label-sheet) > :not(.label-sheet) { display: none; }
+  /* a little less than A4, so there is never a second page */
+  .label-sheet { display: block; position: relative; width: 210mm; height: 296mm; overflow: hidden; }
+  .label-row > * { position: absolute; }
+  /* turned to the left; its corner at the top left goes to the bottom left of the label */
+  .label-row > .label-front { left: 4.65mm; top: calc(13.1mm + (var(--row) + 1) * 67.7mm); transform: rotate(-90deg); transform-origin: top left; }
+  .label-row > .label-back { left: 106.25mm; top: calc(13.1mm + var(--row) * 67.7mm); }
+}
