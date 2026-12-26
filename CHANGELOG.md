@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Robert2611/brau-app/compare/v0.3.0...v0.4.0) (2026-12-26)
+
+
+### Neue Funktionen
+
+* print bottle labels ([#16](https://github.com/Robert2611/brau-app/issues/16)) ([139fe6f](https://github.com/Robert2611/brau-app/commit/139fe6f8992ec1af75efca25239b5b21412bd837))
+
 ## [0.3.0](https://github.com/Robert2611/brau-app/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
